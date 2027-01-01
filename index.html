@@ -18,13 +18,165 @@
     * { box-sizing: border-box; }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans Devanagari', sans-serif;
-      background-color: #f8fafc;
+      background-color: #dbeafe;
+      background-image:
+        radial-gradient(ellipse 60% 45% at 10% 10%, rgba(99, 102, 241, 0.34) 0%, transparent 65%),
+        radial-gradient(ellipse 55% 45% at 90% 14%, rgba(6, 182, 212, 0.32) 0%, transparent 65%),
+        radial-gradient(ellipse 50% 40% at 75% 88%, rgba(16, 185, 129, 0.24) 0%, transparent 65%),
+        radial-gradient(ellipse 45% 40% at 18% 85%, rgba(168, 85, 247, 0.22) 0%, transparent 65%),
+        linear-gradient(rgba(79, 70, 229, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(6, 182, 212, 0.045) 1px, transparent 1px),
+        linear-gradient(155deg, #e0e7ff 0%, #f0f9ff 48%, #ecfdf5 100%);
+      background-size: auto, auto, auto, auto, 38px 38px, 38px 38px, auto;
+      background-attachment: fixed;
       color: #0f172a;
     }
+    /* Ultra-Glossy Crystal Glass Header */
+    header.no-print {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(255, 255, 255, 0.56) 100%) !important;
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      box-shadow:
+        0 14px 36px -14px rgba(55, 48, 163, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -1px 0 rgba(99, 102, 241, 0.16);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.7) !important;
+      position: sticky;
+    }
+    header.no-print::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0; bottom: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.7), rgba(6, 182, 212, 0.8), rgba(16, 185, 129, 0.65), transparent);
+      pointer-events: none;
+    }
+    /* Glossy Digital 3D Active Nav Pill */
     .tab-active {
-      background-color: #eef2ff;
-      color: #4338ca;
-      font-weight: 600;
+      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 55%, #06b6d4 100%) !important;
+      color: #ffffff !important;
+      font-weight: 700;
+      box-shadow:
+        0 6px 18px -4px rgba(79, 70, 229, 0.55),
+        0 2px 0 rgba(49, 46, 129, 0.5),
+        inset 0 1px 1px rgba(255, 255, 255, 0.55);
+      transform: translateY(-1px);
+    }
+    /* Glossy Digital 3D Glass Panels & Cards */
+    .card-3d,
+    main section > .grid > div.bg-white,
+    main section > .bg-white.rounded-2xl {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.82) 0%, rgba(248, 250, 252, 0.62) 100%) !important;
+      backdrop-filter: blur(20px) saturate(170%);
+      -webkit-backdrop-filter: blur(20px) saturate(170%);
+      border: 1px solid rgba(255, 255, 255, 0.85) !important;
+      box-shadow:
+        0 22px 48px -20px rgba(30, 27, 75, 0.25),
+        0 8px 20px -10px rgba(6, 182, 212, 0.16),
+        inset 0 2px 1px rgba(255, 255, 255, 0.96),
+        inset 0 -1px 0 rgba(99, 102, 241, 0.12) !important;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+    }
+    /* Interactive Glossy KPI Cards with Light Sweep */
+    #dashboard-kpis > div {
+      transform-style: preserve-3d;
+      perspective: 950px;
+      will-change: transform;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.90) 0%, rgba(238, 242, 255, 0.68) 55%, rgba(236, 254, 255, 0.72) 100%) !important;
+    }
+    #dashboard-kpis > div::before {
+      content: '';
+      position: absolute;
+      top: -60%; left: -40%; width: 65%; height: 220%;
+      background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.72) 50%, transparent 80%);
+      transform: rotate(18deg) translateX(-140%);
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    #dashboard-kpis > div:hover::before {
+      transform: rotate(18deg) translateX(260%);
+    }
+    #dashboard-kpis > div:hover {
+      box-shadow:
+        0 28px 54px -16px rgba(79, 70, 229, 0.34),
+        0 0 26px -6px rgba(6, 182, 212, 0.35),
+        inset 0 2px 2px #ffffff !important;
+    }
+    /* Floating Glossy 3D Icon Cubes */
+    #dashboard-kpis .w-10.h-10,
+    header .w-9.h-9 {
+      background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(224,231,255,0.9) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow:
+        0 10px 22px -6px rgba(79, 70, 229, 0.42),
+        inset 0 2px 2px rgba(255, 255, 255, 0.95),
+        inset 0 -2px 4px rgba(79, 70, 229, 0.14);
+      transform: translateZ(18px);
+    }
+    header .w-9.h-9 {
+      background: linear-gradient(135deg, #6366f1 0%, #06b6d4 100%) !important;
+    }
+    /* Glossy Neon-Edge 3D Buttons */
+    button.bg-indigo-600 {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 55%, #06b6d4 100%) !important;
+      box-shadow:
+        0 4px 0 #312e81,
+        0 12px 24px -6px rgba(79, 70, 229, 0.52),
+        inset 0 2px 1px rgba(255,255,255,0.5) !important;
+      transition: transform 0.12s ease, box-shadow 0.12s ease !important;
+    }
+    button.bg-indigo-600:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 6px 0 #312e81,
+        0 16px 28px -6px rgba(6, 182, 212, 0.46),
+        inset 0 2px 2px rgba(255,255,255,0.6) !important;
+    }
+    button.bg-indigo-600:active {
+      transform: translateY(3px) !important;
+      box-shadow: 0 1px 0 #312e81, 0 4px 10px -2px rgba(79, 70, 229, 0.4) !important;
+    }
+    button.bg-emerald-600 {
+      background: linear-gradient(135deg, #10b981 0%, #059669 60%, #06b6d4 100%) !important;
+      box-shadow:
+        0 4px 0 #065f46,
+        0 12px 24px -6px rgba(16, 185, 129, 0.5),
+        inset 0 2px 1px rgba(255,255,255,0.5) !important;
+      transition: transform 0.12s ease, box-shadow 0.12s ease !important;
+    }
+    button.bg-emerald-600:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 6px 0 #065f46,
+        0 16px 28px -6px rgba(16, 185, 129, 0.55),
+        inset 0 2px 2px rgba(255,255,255,0.6) !important;
+    }
+    button.bg-emerald-600:active {
+      transform: translateY(3px) !important;
+      box-shadow: 0 1px 0 #065f46, 0 4px 10px -2px rgba(16, 185, 129, 0.35) !important;
+    }
+    /* Glossy Frosted Modals */
+    #scanner-modal > div,
+    #cloud-modal > div,
+    #product-modal > div,
+    #imei-modal > div,
+    #settings-modal > div,
+    #confirm-modal > div {
+      background: linear-gradient(160deg, rgba(255,255,255,0.96) 0%, rgba(241,245,249,0.92) 100%) !important;
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.92) !important;
+      box-shadow:
+        0 38px 76px -22px rgba(30, 27, 75, 0.45),
+        0 0 32px -12px rgba(6, 182, 212, 0.3),
+        inset 0 2px 1px rgba(255,255,255,1) !important;
+    }
+    /* Keep Invoice Print Sheet crisp & flat on paper */
+    #invoice-print-area {
+      box-shadow: 0 22px 44px -18px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(203, 213, 225, 0.65) !important;
     }
     .toast-enter {
       animation: slideUp 0.25s ease-out;
@@ -1328,6 +1480,21 @@
           </div>
         `).join('')
         : `<p class="text-xs text-emerald-600 bg-emerald-50 p-3 rounded-xl">All products have healthy stock levels.</p>`;
+
+      // Subtle 3D tilt effect on KPI cards (desktop pointer devices)
+      if (window.matchMedia && window.matchMedia('(hover: hover)').matches) {
+        document.querySelectorAll('#dashboard-kpis > div').forEach(card => {
+          card.addEventListener('mousemove', e => {
+            const rect = card.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / rect.width - 0.5;
+            const y = (e.clientY - rect.top) / rect.height - 0.5;
+            card.style.transform = `perspective(900px) rotateX(${(-y * 7).toFixed(2)}deg) rotateY(${(x * 7).toFixed(2)}deg) translateY(-3px)`;
+          });
+          card.addEventListener('mouseleave', () => {
+            card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0)';
+          });
+        });
+      }
 
       // Charts
       renderCharts();
