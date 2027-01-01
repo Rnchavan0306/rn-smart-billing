@@ -1,0 +1,2745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RN Mobile Billing &amp; GST Suite</title>
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="manifest" href="manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="RN Billing">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans Devanagari', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tab-active {
+      background-color: #eef2ff;
+      color: #4338ca;
+      font-weight: 600;
+    }
+    .toast-enter {
+      animation: slideUp 0.25s ease-out;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media print {
+      body { background: #fff !important; }
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      #invoice-print-area {
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      @page { margin: 12mm; }
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="receipt-indian-rupee" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 id="header-store-name" class="text-sm sm:text-base font-bold text-slate-900 truncate">Smart Mobile &amp; Electronics</h1>
+          <p class="text-[11px] text-slate-500 truncate" data-i18n="appSubtitle">GST Billing, Catalog &amp; IMEI Suite</p>
+        </div>
+      </div>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden lg:flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+        <button data-tab="dashboard" class="nav-btn px-3 py-1.5 rounded-lg text-sm transition flex items-center gap-1.5 tab-active">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span data-i18n="navDashboard">Dashboard</span>
+        </button>
+        <button data-tab="invoice" class="nav-btn px-3 py-1.5 rounded-lg text-sm transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+          <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+          <span data-i18n="navInvoice">New GST Bill</span>
+        </button>
+        <button data-tab="products" class="nav-btn px-3 py-1.5 rounded-lg text-sm transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+          <i data-lucide="smartphone" class="w-4 h-4"></i>
+          <span data-i18n="navProducts">Products</span>
+        </button>
+        <button data-tab="imei" class="nav-btn px-3 py-1.5 rounded-lg text-sm transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+          <i data-lucide="scan-barcode" class="w-4 h-4"></i>
+          <span data-i18n="navImei">IMEI Tracker</span>
+        </button>
+        <button data-tab="history" class="nav-btn px-3 py-1.5 rounded-lg text-sm transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+          <i data-lucide="history" class="w-4 h-4"></i>
+          <span data-i18n="navHistory">Invoices</span>
+        </button>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="open-scanner-header-btn" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs sm:text-sm font-semibold hover:bg-emerald-700 transition shadow-sm" title="Scan Product Box">
+          <i data-lucide="scan-line" class="w-4 h-4"></i>
+          <span class="hidden sm:inline" data-i18n="scanBoxBtn">Scan Box</span>
+        </button>
+        <button id="lang-toggle-btn" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition" title="Switch Language">
+          हिं / EN
+        </button>
+        <button id="cloud-account-btn" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition" title="Multi-Shop Account, Cloud Sync &amp; Install App">
+          <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span class="hidden md:inline" id="sync-status-label">Local</span>
+          <i data-lucide="cloud" class="w-3.5 h-3.5 text-indigo-600"></i>
+        </button>
+        <button id="settings-btn" class="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition" title="Store Settings">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+        </button>
+        <button id="quick-new-bill-btn" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition shadow-sm">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span data-i18n="newBillBtn">New Bill</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile/Tablet Nav Strip -->
+    <div class="lg:hidden border-t border-slate-100 bg-white overflow-x-auto">
+      <div class="flex items-center gap-1 px-3 py-1.5 min-w-max">
+        <button data-tab="dashboard" class="nav-btn px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5 tab-active">
+          <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i><span data-i18n="navDashboard">Dashboard</span>
+        </button>
+        <button data-tab="invoice" class="nav-btn px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5 text-slate-600">
+          <i data-lucide="file-plus-2" class="w-3.5 h-3.5"></i><span data-i18n="navInvoice">New GST Bill</span>
+        </button>
+        <button data-tab="products" class="nav-btn px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5 text-slate-600">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i><span data-i18n="navProducts">Products</span>
+        </button>
+        <button data-tab="imei" class="nav-btn px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5 text-slate-600">
+          <i data-lucide="scan-barcode" class="w-3.5 h-3.5"></i><span data-i18n="navImei">IMEI Tracker</span>
+        </button>
+        <button data-tab="history" class="nav-btn px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5 text-slate-600">
+          <i data-lucide="history" class="w-3.5 h-3.5"></i><span data-i18n="navHistory">Invoices</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5">
+
+    <!-- DASHBOARD TAB -->
+    <section id="tab-dashboard" class="tab-panel space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900" data-i18n="dashTitle">Business Overview</h2>
+          <p class="text-sm text-slate-500" data-i18n="dashSub">Live metrics calculated from your catalog, IMEI inventory, and GST invoices.</p>
+        </div>
+        <button id="export-csv-dash-btn" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 transition">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span data-i18n="exportInvoices">Export Invoices CSV</span>
+        </button>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="dashboard-kpis"></div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-semibold text-slate-800" data-i18n="salesChartTitle">Sales &amp; GST Collection (Recent Invoices)</h3>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">INR ₹</span>
+          </div>
+          <div class="relative h-64 sm:h-72">
+            <canvas id="salesChart"></canvas>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-semibold text-slate-800" data-i18n="imeiChartTitle">IMEI Inventory Status</h3>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700" id="total-imei-badge">0 units</span>
+          </div>
+          <div class="relative h-64 sm:h-72">
+            <canvas id="imeiStatusChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Invoices + Low Stock -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-semibold text-slate-800" data-i18n="recentInvoices">Recent Invoices</h3>
+            <button data-goto="history" class="text-xs font-medium text-indigo-600 hover:text-indigo-700" data-i18n="viewAll">View all →</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead>
+                <tr class="border-b border-slate-100 text-xs text-slate-500">
+                  <th class="py-2 pr-3 font-medium">Invoice #</th>
+                  <th class="py-2 pr-3 font-medium">Customer</th>
+                  <th class="py-2 pr-3 font-medium">Date</th>
+                  <th class="py-2 pr-3 font-medium text-right">Amount</th>
+                  <th class="py-2 pl-2 font-medium text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody id="recent-invoices-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-semibold text-slate-800" data-i18n="lowStockAlerts">Stock Alerts</h3>
+            <button data-goto="products" class="text-xs font-medium text-indigo-600 hover:text-indigo-700" data-i18n="manageStock">Manage →</button>
+          </div>
+          <div id="low-stock-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEW GST INVOICE GENERATOR TAB -->
+    <section id="tab-invoice" class="tab-panel hidden space-y-5">
+      <div class="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900" data-i18n="invTitle">GST Invoice Generator</h2>
+          <p class="text-sm text-slate-500" data-i18n="invSub">Auto-splits CGST/SGST (same state) or IGST (inter-state) and marks attached IMEIs as Sold.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="inv-reset-btn" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 transition flex items-center gap-1.5">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> <span data-i18n="resetBtn">Reset Form</span>
+          </button>
+          <button id="inv-save-btn" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="save" class="w-3.5 h-3.5"></i> <span data-i18n="saveInvoiceBtn">Save Invoice</span>
+          </button>
+          <button id="inv-print-btn" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> <span data-i18n="printInvoiceBtn">Print / PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <!-- Left: Invoice Builder Form -->
+        <div class="no-print xl:col-span-6 space-y-4">
+          <!-- Invoice & Customer Info -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+            <h3 class="text-sm font-semibold text-slate-800 flex items-center gap-2">
+              <i data-lucide="user-round" class="w-4 h-4 text-indigo-600"></i>
+              <span data-i18n="customerDetails">Customer &amp; Invoice Details</span>
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Invoice No.</label>
+                <input id="inv-number" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Invoice Date</label>
+                <input id="inv-date" type="date" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Payment Status</label>
+                <select id="inv-status" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="Paid">Paid</option>
+                  <option value="Pending">Pending</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Customer Name *</label>
+                <input id="inv-cust-name" type="text" placeholder="e.g. Rajesh Patil" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Mobile Number</label>
+                <input id="inv-cust-phone" type="text" placeholder="e.g. 9876543210" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Customer GSTIN (optional)</label>
+                <input id="inv-cust-gstin" type="text" placeholder="e.g. 27ABCDE1234F1Z5" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Place of Supply (State)</label>
+                <select id="inv-cust-state" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Customer Address</label>
+                <input id="inv-cust-addr" type="text" placeholder="City, District" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Payment Mode</label>
+                <select id="inv-pay-mode" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="UPI">UPI (PhonePe / GPay)</option>
+                  <option value="Cash">Cash</option>
+                  <option value="Card">Debit / Credit Card</option>
+                  <option value="Finance">EMI / Finance</option>
+                  <option value="Bank Transfer">Bank Transfer</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Line Items -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-semibold text-slate-800 flex items-center gap-2">
+                <i data-lucide="package-plus" class="w-4 h-4 text-indigo-600"></i>
+                <span data-i18n="lineItems">Line Items</span>
+              </h3>
+              <button id="add-line-item-btn" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold hover:bg-indigo-100 transition flex items-center gap-1">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Item
+              </button>
+            </div>
+            <div id="inv-items-container" class="space-y-3"></div>
+            <div class="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Extra Discount (₹)</label>
+                <input id="inv-discount" type="number" min="0" step="1" value="0" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </div>
+              <div class="text-xs text-slate-500 bg-slate-50 rounded-lg p-2.5">
+                <span class="font-semibold text-slate-700">Tax Rule:</span>
+                <span id="inv-tax-rule-badge">Intra-State (CGST + SGST)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Live Printable Tax Invoice Preview -->
+        <div class="xl:col-span-6">
+          <div id="invoice-print-area" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 text-slate-900 text-xs leading-relaxed">
+            <!-- Rendered dynamically by renderInvoicePreview() -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRODUCTS CATALOG TAB -->
+    <section id="tab-products" class="tab-panel hidden space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900" data-i18n="prodTitle">Product Catalog</h2>
+          <p class="text-sm text-slate-500" data-i18n="prodSub">Manage phones, tablets, audio gear, and accessories with HSN codes &amp; GST rates.</p>
+        </div>
+        <div class="flex items-center gap-2 self-start sm:self-auto">
+          <button id="open-scanner-prod-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 transition shadow-sm">
+            <i data-lucide="scan-line" class="w-4 h-4"></i> <span data-i18n="scanBoxBtn">Scan Box</span>
+          </button>
+          <button id="open-add-product-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition shadow-sm">
+            <i data-lucide="plus" class="w-4 h-4"></i> Add Product
+          </button>
+        </div>
+      </div>
+
+      <!-- Search & Filter -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3 flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="prod-search" type="text" placeholder="Search by product name, brand, or HSN..." class="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <select id="prod-cat-filter" class="px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="All">All Categories</option>
+          <option value="Smartphones">Smartphones</option>
+          <option value="Tablets">Tablets</option>
+          <option value="Audio">Audio</option>
+          <option value="Accessories">Accessories</option>
+        </select>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 border-b border-slate-200 text-xs text-slate-600">
+              <tr>
+                <th class="px-4 py-3 font-semibold">Product</th>
+                <th class="px-4 py-3 font-semibold">Category</th>
+                <th class="px-4 py-3 font-semibold">HSN</th>
+                <th class="px-4 py-3 font-semibold text-right">Purchase (₹)</th>
+                <th class="px-4 py-3 font-semibold text-right">Selling (₹)</th>
+                <th class="px-4 py-3 font-semibold text-center">GST %</th>
+                <th class="px-4 py-3 font-semibold text-center">Stock</th>
+                <th class="px-4 py-3 font-semibold text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="products-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- IMEI TRACKER TAB -->
+    <section id="tab-imei" class="tab-panel hidden space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900" data-i18n="imeiTitle">IMEI Tracker</h2>
+          <p class="text-sm text-slate-500" data-i18n="imeiSub">Track every handset by IMEI 1 &amp; 2, variant, warranty expiry, and linked customer bill.</p>
+        </div>
+        <button id="open-add-imei-btn" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition shadow-sm">
+          <i data-lucide="plus" class="w-4 h-4"></i> Add IMEI Record
+        </button>
+      </div>
+
+      <!-- Search & Filter -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3 flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1">
+          <i data-lucide="scan-barcode" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="imei-search" type="text" placeholder="Search IMEI 1, IMEI 2, model, customer, or invoice #..." class="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <select id="imei-status-filter" class="px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="All">All Statuses</option>
+          <option value="In Stock">In Stock</option>
+          <option value="Sold">Sold</option>
+          <option value="Warranty">Warranty / Repair</option>
+        </select>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 border-b border-slate-200 text-xs text-slate-600">
+              <tr>
+                <th class="px-4 py-3 font-semibold">IMEI 1 / IMEI 2</th>
+                <th class="px-4 py-3 font-semibold">Device &amp; Variant</th>
+                <th class="px-4 py-3 font-semibold">Status</th>
+                <th class="px-4 py-3 font-semibold">Customer / Invoice</th>
+                <th class="px-4 py-3 font-semibold">Warranty Till</th>
+                <th class="px-4 py-3 font-semibold text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="imei-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- INVOICES HISTORY TAB -->
+    <section id="tab-history" class="tab-panel hidden space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900" data-i18n="histTitle">Saved GST Invoices</h2>
+          <p class="text-sm text-slate-500" data-i18n="histSub">Review past bills, toggle payment status, reprint PDFs, or export to CSV.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="export-csv-hist-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV
+          </button>
+          <button data-goto="invoice" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition shadow-sm">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> New Invoice
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-3 flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="hist-search" type="text" placeholder="Search by invoice #, customer name, or phone..." class="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <select id="hist-status-filter" class="px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="All">All Payments</option>
+          <option value="Paid">Paid</option>
+          <option value="Pending">Pending</option>
+        </select>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 border-b border-slate-200 text-xs text-slate-600">
+              <tr>
+                <th class="px-4 py-3 font-semibold">Invoice #</th>
+                <th class="px-4 py-3 font-semibold">Date</th>
+                <th class="px-4 py-3 font-semibold">Customer</th>
+                <th class="px-4 py-3 font-semibold">Mode</th>
+                <th class="px-4 py-3 font-semibold text-right">Taxable (₹)</th>
+                <th class="px-4 py-3 font-semibold text-right">GST (₹)</th>
+                <th class="px-4 py-3 font-semibold text-right">Total (₹)</th>
+                <th class="px-4 py-3 font-semibold text-center">Status</th>
+                <th class="px-4 py-3 font-semibold text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Product Modal -->
+  <div id="product-modal" class="no-print fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="product-modal-title" class="text-base font-bold text-slate-900">Add Product</h3>
+        <button data-close="product-modal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="product-form" class="p-5 space-y-3">
+        <input type="hidden" id="prod-id">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Product Name *</label>
+            <input id="prod-name" required type="text" placeholder="e.g. Samsung Galaxy A55 5G (8/128GB)" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Brand *</label>
+            <input id="prod-brand" required type="text" placeholder="e.g. Samsung" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Category</label>
+            <select id="prod-category" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="Smartphones">Smartphones</option>
+              <option value="Tablets">Tablets</option>
+              <option value="Audio">Audio</option>
+              <option value="Accessories">Accessories</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">HSN Code</label>
+            <input id="prod-hsn" type="text" value="8517" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">GST Rate (%)</label>
+            <select id="prod-gst" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="18">18%</option>
+              <option value="12">12%</option>
+              <option value="28">28%</option>
+              <option value="5">5%</option>
+              <option value="0">0%</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Purchase Price (₹)</label>
+            <input id="prod-cost" type="number" min="0" step="0.01" required class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Selling Price (₹ excl. or base)</label>
+            <input id="prod-price" type="number" min="0" step="0.01" required class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Current Stock Qty</label>
+            <input id="prod-stock" type="number" min="0" step="1" required class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Barcode / EAN (Optional)</label>
+            <input id="prod-barcode" type="text" placeholder="e.g. 8806095471234" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Key Features / Specs (comma separated)</label>
+            <input id="prod-features" type="text" placeholder="e.g. 50MP OIS Camera, 5000mAh Battery, AMOLED 120Hz, 5G" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+        </div>
+        <div class="pt-3 flex justify-end gap-2">
+          <button type="button" data-close="product-modal" class="px-4 py-2 rounded-lg border border-slate-200 text-sm text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700">Save Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- IMEI Modal -->
+  <div id="imei-modal" class="no-print fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="imei-modal-title" class="text-base font-bold text-slate-900">Add IMEI Record</h3>
+        <button data-close="imei-modal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="imei-form" class="p-5 space-y-3">
+        <input type="hidden" id="imei-id">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Product / Model *</label>
+            <select id="imei-product" required class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">IMEI 1 (15 digits) *</label>
+            <input id="imei-1" required type="text" maxlength="18" placeholder="358492019283741" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">IMEI 2 (Optional)</label>
+            <input id="imei-2" type="text" maxlength="18" placeholder="358492019283742" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Color / Variant</label>
+            <input id="imei-variant" type="text" placeholder="e.g. Awesome Navy" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Status</label>
+            <select id="imei-status" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="In Stock">In Stock</option>
+              <option value="Sold">Sold</option>
+              <option value="Warranty">Warranty</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Customer (if Sold/Warranty)</label>
+            <input id="imei-customer" type="text" placeholder="Optional" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Warranty Expiry</label>
+            <input id="imei-warranty" type="date" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+        </div>
+        <div class="pt-3 flex justify-end gap-2">
+          <button type="button" data-close="imei-modal" class="px-4 py-2 rounded-lg border border-slate-200 text-sm text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700">Save IMEI</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="no-print fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Store &amp; GST Settings</h3>
+        <button data-close="settings-modal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="settings-form" class="p-5 space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Business / Shop Name</label>
+          <input id="set-name" required type="text" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">GSTIN</label>
+            <input id="set-gstin" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Phone</label>
+            <input id="set-phone" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Address</label>
+            <input id="set-address" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Home State (for CGST/SGST)</label>
+            <select id="set-state" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Invoice Terms &amp; Conditions</label>
+          <textarea id="set-terms" rows="2" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+        <div class="pt-2 flex items-center justify-between gap-2">
+          <button type="button" id="reset-demo-data-btn" class="text-xs font-medium text-rose-600 hover:underline">Reset Sample Data</button>
+          <div class="flex gap-2">
+            <button type="button" data-close="settings-modal" class="px-4 py-2 rounded-lg border border-slate-200 text-sm text-slate-700 hover:bg-slate-50">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700">Save Settings</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal (replaces confirm()) -->
+  <div id="confirm-modal" class="no-print fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-xl border border-slate-200 p-5 space-y-4">
+      <div class="space-y-1">
+        <h3 id="confirm-title" class="text-base font-bold text-slate-900">Confirm Action</h3>
+        <p id="confirm-msg" class="text-sm text-slate-600"></p>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button id="confirm-cancel-btn" class="px-3.5 py-2 rounded-lg border border-slate-200 text-sm text-slate-700 hover:bg-slate-50">Cancel</button>
+        <button id="confirm-ok-btn" class="px-3.5 py-2 rounded-lg bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Box Scanner Modal -->
+  <div id="scanner-modal" class="no-print fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="scan-line" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 truncate" data-i18n="scannerTitle">Product Box &amp; Label Scanner</h3>
+            <p class="text-[11px] text-slate-500 truncate" data-i18n="scannerSub">Scan with mobile camera, upload box photo (OCR), or lookup barcode to auto-fill details.</p>
+          </div>
+        </div>
+        <button id="close-scanner-btn" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-200 hover:text-slate-700 shrink-0">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Left: Camera / Photo Upload / Sample Box Tabs -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="flex rounded-xl bg-slate-100 p-1 gap-1 text-xs font-medium">
+            <button type="button" data-scan-mode="camera" class="scan-mode-btn flex-1 py-1.5 rounded-lg bg-white text-indigo-700 shadow-xs transition flex items-center justify-center gap-1">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i> Camera
+            </button>
+            <button type="button" data-scan-mode="upload" class="scan-mode-btn flex-1 py-1.5 rounded-lg text-slate-600 transition flex items-center justify-center gap-1">
+              <i data-lucide="image-up" class="w-3.5 h-3.5"></i> Box Photo
+            </button>
+            <button type="button" data-scan-mode="barcode" class="scan-mode-btn flex-1 py-1.5 rounded-lg text-slate-600 transition flex items-center justify-center gap-1">
+              <i data-lucide="barcode" class="w-3.5 h-3.5"></i> Barcode
+            </button>
+          </div>
+
+          <!-- Camera Mode -->
+          <div id="scan-pane-camera" class="space-y-3">
+            <div class="relative rounded-xl overflow-hidden bg-slate-900 aspect-[4/3] flex items-center justify-center border border-slate-200">
+              <video id="scanner-video" class="w-full h-full object-cover hidden" playsinline muted></video>
+              <canvas id="scanner-canvas" class="hidden"></canvas>
+              <div id="camera-placeholder" class="text-center p-4 space-y-2 text-slate-300">
+                <i data-lucide="smartphone" class="w-8 h-8 mx-auto text-emerald-400"></i>
+                <p class="text-xs font-medium text-white">Mobile Rear Camera Ready</p>
+                <p class="text-[11px] text-slate-400">Point at the product box label (Brand, MRP, Specs, Barcode/IMEI).</p>
+              </div>
+              <div id="camera-overlay" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center">
+                <div class="w-4/5 h-3/5 border-2 border-emerald-400/90 rounded-xl shadow-[0_0_0_9999px_rgba(15,23,42,0.35)]"></div>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="start-camera-btn" class="flex-1 px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition flex items-center justify-center gap-1.5">
+                <i data-lucide="video" class="w-3.5 h-3.5"></i> Start Camera
+              </button>
+              <button type="button" id="capture-camera-btn" class="hidden flex-1 px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition items-center justify-center gap-1.5">
+                <i data-lucide="aperture" class="w-3.5 h-3.5"></i> Capture &amp; Read
+              </button>
+              <button type="button" id="stop-camera-btn" class="hidden px-3 py-2 rounded-lg border border-slate-200 text-slate-600 text-xs font-medium hover:bg-slate-50">
+                Stop
+              </button>
+            </div>
+            <p id="camera-status-msg" class="text-[11px] text-slate-500 leading-snug"></p>
+          </div>
+
+          <!-- Upload / Native Mobile Camera Capture Mode -->
+          <div id="scan-pane-upload" class="hidden space-y-3">
+            <label for="box-photo-input" class="block cursor-pointer rounded-xl border-2 border-dashed border-emerald-300 bg-emerald-50/50 hover:bg-emerald-50 transition p-5 text-center space-y-2">
+              <i data-lucide="camera" class="w-8 h-8 mx-auto text-emerald-600"></i>
+              <div class="text-xs font-semibold text-emerald-900">Tap to Take Photo or Upload Box Label</div>
+              <div class="text-[11px] text-emerald-700">Works on all Android / iPhone cameras (uses OCR to read text)</div>
+              <input id="box-photo-input" type="file" accept="image/*" capture="environment" class="hidden">
+            </label>
+            <div id="box-photo-preview-wrap" class="hidden rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+              <img id="box-photo-preview" src="" alt="Box label preview" class="w-full max-h-48 object-contain">
+            </div>
+          </div>
+
+          <!-- Barcode Lookup Mode -->
+          <div id="scan-pane-barcode" class="hidden space-y-3">
+            <div class="space-y-2">
+              <label class="block text-xs font-medium text-slate-700">Enter / Paste Barcode (EAN / UPC) or IMEI</label>
+              <div class="flex gap-2">
+                <input id="barcode-lookup-input" type="text" placeholder="e.g. 8806095471234" class="flex-1 px-3 py-2 rounded-lg border border-slate-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <button type="button" id="barcode-lookup-btn" class="px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">Lookup</button>
+              </div>
+              <p class="text-[11px] text-slate-500">Checks your catalog and built-in sample database, then lets you confirm &amp; save.</p>
+            </div>
+          </div>
+
+          <!-- OCR Progress Bar -->
+          <div id="ocr-progress-wrap" class="hidden bg-indigo-50 border border-indigo-100 rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] font-semibold text-indigo-800">
+              <span id="ocr-status-text">Reading box label...</span>
+              <span id="ocr-pct">0%</span>
+            </div>
+            <div class="w-full h-1.5 bg-indigo-200 rounded-full overflow-hidden">
+              <div id="ocr-progress-bar" class="h-full bg-indigo-600 transition-all" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Quick Demo Box Samples -->
+          <div class="pt-2 border-t border-slate-100 space-y-2">
+            <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Quick Test (Sample Box Labels)</div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-sample-box="s24fe" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-[11px] font-medium text-slate-700 transition">Samsung S24 FE</button>
+              <button type="button" data-sample-box="vivov40" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-[11px] font-medium text-slate-700 transition">Vivo V40 5G</button>
+              <button type="button" data-sample-box="iphone15" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-[11px] font-medium text-slate-700 transition">iPhone 15</button>
+            </div>
+          </div>
+
+          <details class="text-[11px] text-slate-500">
+            <summary class="cursor-pointer font-medium hover:text-slate-700">Raw scanned text (editable)</summary>
+            <textarea id="ocr-raw-text" rows="3" placeholder="OCR text from box appears here..." class="mt-1.5 w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-[11px] font-mono bg-slate-50"></textarea>
+            <button type="button" id="reparse-ocr-btn" class="mt-1 px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-[11px] font-medium">Re-parse Text</button>
+          </details>
+        </div>
+
+        <!-- Right: Extracted Details Form -->
+        <form id="scanned-product-form" class="lg:col-span-7 bg-slate-50/70 rounded-2xl border border-slate-200 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-200">
+            <h4 class="text-xs font-bold uppercase tracking-wide text-slate-700">Extracted Product &amp; Box Details</h4>
+            <span id="scan-match-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">Ready to add</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-slate-600 mb-1">Product Name / Model *</label>
+              <input id="scan-name" required type="text" placeholder="e.g. Samsung Galaxy S24 FE 5G (8/128GB)" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Brand *</label>
+              <input id="scan-brand" required type="text" placeholder="e.g. Samsung" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Category</label>
+              <select id="scan-category" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="Smartphones">Smartphones</option>
+                <option value="Tablets">Tablets</option>
+                <option value="Audio">Audio</option>
+                <option value="Accessories">Accessories</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">MRP / Selling Price (₹) *</label>
+              <input id="scan-price" required type="number" min="0" step="0.01" placeholder="e.g. 59999" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Purchase Cost (₹)</label>
+              <input id="scan-cost" type="number" min="0" step="0.01" placeholder="Auto-est. or enter" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">HSN Code</label>
+              <input id="scan-hsn" type="text" value="8517" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">GST Rate (%)</label>
+              <select id="scan-gst" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="18">18%</option>
+                <option value="12">12%</option>
+                <option value="28">28%</option>
+                <option value="5">5%</option>
+                <option value="0">0%</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-slate-600 mb-1">Key Features / Specs (from box)</label>
+              <input id="scan-features" type="text" placeholder="e.g. 8GB RAM, 128GB Storage, 50MP OIS Camera, 5000mAh, 5G" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Barcode / EAN</label>
+              <input id="scan-barcode" type="text" placeholder="e.g. 8806095471234" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Color / Variant</label>
+              <input id="scan-variant" type="text" placeholder="e.g. Graphite" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">IMEI 1 (Auto-saved to tracker)</label>
+              <input id="scan-imei1" type="text" maxlength="18" placeholder="15-digit IMEI 1" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">IMEI 2 (Optional)</label>
+              <input id="scan-imei2" type="text" maxlength="18" placeholder="15-digit IMEI 2" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+          </div>
+
+          <div class="pt-2 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-500">If barcode or name matches an existing product, stock increases by +1.</span>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-semibold hover:bg-emerald-700 transition shadow-sm flex items-center gap-1.5">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i> Save to Catalog (+ IMEI)
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Multi-Shop Account, Firebase Cloud Sync & PWA Modal -->
+  <div id="cloud-modal" class="no-print fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="cloud" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 truncate">Multi-Shop SaaS, Cloud Sync &amp; App Install</h3>
+            <p class="text-[11px] text-slate-500 truncate">Active Shop ID: <span id="active-shop-id-label" class="font-mono font-semibold text-indigo-600">default</span></p>
+          </div>
+        </div>
+        <button data-close="cloud-modal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-200 hover:text-slate-700">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="px-5 pt-3 border-b border-slate-100 flex gap-2 text-xs font-semibold">
+        <button type="button" data-cloud-tab="shops" class="cloud-tab-btn px-3 py-2 border-b-2 border-indigo-600 text-indigo-700">Shops / Login</button>
+        <button type="button" data-cloud-tab="firebase" class="cloud-tab-btn px-3 py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800">Firebase Cloud</button>
+        <button type="button" data-cloud-tab="install" class="cloud-tab-btn px-3 py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800">Install Mobile App</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-5 space-y-4">
+        <!-- Tab 1: Multi-Shop Switcher & Register -->
+        <div id="cloud-pane-shops" class="space-y-4">
+          <div class="bg-indigo-50/60 border border-indigo-100 rounded-xl p-3 text-xs text-indigo-900">
+            Each shop gets its own isolated catalog, IMEI list, GST settings, and invoices.
+          </div>
+          <div>
+            <h4 class="text-xs font-bold text-slate-700 mb-2">Registered Shops on this Device</h4>
+            <div id="shop-list-container" class="space-y-2"></div>
+          </div>
+          <form id="new-shop-form" class="border-t border-slate-100 pt-4 space-y-3">
+            <h4 class="text-xs font-bold text-slate-700">Add / Register New Shop</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="new-shop-name" required type="text" placeholder="Shop Name (e.g. Balaji Mobile)" class="px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <input id="new-shop-phone" required type="text" placeholder="Owner Mobile / Login ID" class="px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <input id="new-shop-pin" required type="password" maxlength="8" placeholder="4-digit PIN (e.g. 1234)" class="px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <select id="new-shop-state" class="px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+            </div>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">Create &amp; Switch to Shop</button>
+          </form>
+        </div>
+
+        <!-- Tab 2: Real Firebase Auth + Firestore Cloud Sync -->
+        <div id="cloud-pane-firebase" class="hidden space-y-4">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 space-y-1">
+            <p class="font-semibold text-slate-800">Connect your own Firebase Project (Free Spark Plan)</p>
+            <p>Paste your Firebase Web App <code class="bg-slate-200 px-1 rounded">firebaseConfig</code> JSON below to enable live multi-device sync across phone &amp; shop PC.</p>
+          </div>
+          <div class="space-y-2">
+            <label class="block text-xs font-semibold text-slate-700">Firebase Config JSON</label>
+            <textarea id="fb-config-input" rows="5" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}' class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="fb-save-config-btn" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700">Save &amp; Connect Firebase</button>
+              <button type="button" id="fb-clear-config-btn" class="px-3.5 py-1.5 rounded-lg border border-slate-200 text-slate-600 text-xs font-medium hover:bg-slate-50">Disconnect</button>
+            </div>
+          </div>
+
+          <div id="fb-auth-section" class="border-t border-slate-100 pt-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold text-slate-700">Shop Cloud Login (Email &amp; Password)</h4>
+              <span id="fb-user-badge" class="text-[11px] font-medium text-slate-500">Not signed in</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="fb-email" type="email" placeholder="shop@example.com" class="px-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <input id="fb-password" type="password" placeholder="Password (min 6 chars)" class="px-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="fb-signin-btn" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">Sign In</button>
+              <button type="button" id="fb-signup-btn" class="px-3.5 py-1.5 rounded-lg border border-emerald-600 text-emerald-700 text-xs font-semibold hover:bg-emerald-50">Register Shop</button>
+              <button type="button" id="fb-signout-btn" class="hidden px-3.5 py-1.5 rounded-lg border border-rose-200 text-rose-600 text-xs font-semibold hover:bg-rose-50">Sign Out</button>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+              <button type="button" id="fb-push-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-medium hover:bg-slate-900">↑ Push Data to Cloud</button>
+              <button type="button" id="fb-pull-btn" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-medium hover:bg-slate-50">↓ Pull Data from Cloud</button>
+            </div>
+            <p id="fb-status-msg" class="text-[11px] text-slate-500"></p>
+          </div>
+        </div>
+
+        <!-- Tab 3: PWA Install -->
+        <div id="cloud-pane-install" class="hidden space-y-4">
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 space-y-2">
+            <h4 class="text-sm font-bold text-emerald-900">Install on Mobile like a Real App (PWA)</h4>
+            <p class="text-xs text-emerald-800">When hosted on HTTPS (GitHub Pages, Netlify, or Vercel), every shopkeeper can install this directly to their phone home screen—no Play Store wait required.</p>
+            <button type="button" id="pwa-install-btn" class="hidden mt-1 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 shadow-sm">Install App Now</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-3 rounded-xl border border-slate-200 bg-white space-y-1">
+              <div class="font-bold text-slate-800">Android (Chrome)</div>
+              <p class="text-slate-600">Open the live HTTPS link → tap ⋮ menu → choose <strong>"Install app"</strong> or <strong>"Add to Home screen"</strong>.</p>
+            </div>
+            <div class="p-3 rounded-xl border border-slate-200 bg-white space-y-1">
+              <div class="font-bold text-slate-800">iPhone (Safari)</div>
+              <p class="text-slate-600">Open the live link → tap Share icon → choose <strong>"Add to Home Screen"</strong>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="no-print fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <script>
+    // ---------- CONSTANTS ----------
+    const STORAGE_KEY = 'rn_mobile_billing_suite_v1';
+    const SHOPS_REGISTRY_KEY = 'rn_billing_shops_registry_v1';
+    const ACTIVE_SHOP_KEY = 'rn_billing_active_shop_v1';
+    const FB_CONFIG_KEY = 'rn_billing_firebase_cfg_v1';
+
+    let activeShopId = 'default';
+    try { activeShopId = localStorage.getItem(ACTIVE_SHOP_KEY) || 'default'; } catch (e) {}
+
+    function getShopStorageKey(shopId) {
+      return shopId === 'default' ? STORAGE_KEY : `${STORAGE_KEY}_shop_${shopId}`;
+    }
+
+    function loadShopsRegistry() {
+      try {
+        const raw = localStorage.getItem(SHOPS_REGISTRY_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return [{ id: 'default', name: 'Smart Mobile & Electronics', phone: 'Default Shop', state: 'Maharashtra', pin: '' }];
+    }
+
+    function saveShopsRegistry(list) {
+      try { localStorage.setItem(SHOPS_REGISTRY_KEY, JSON.stringify(list)); } catch (e) {}
+    }
+    const INDIAN_STATES = [
+      'Maharashtra', 'Karnataka', 'Telangana', 'Gujarat', 'Madhya Pradesh',
+      'Delhi', 'Tamil Nadu', 'Uttar Pradesh', 'Rajasthan', 'West Bengal',
+      'Andhra Pradesh', 'Kerala', 'Punjab', 'Haryana', 'Bihar', 'Goa', 'Other'
+    ];
+
+    const I18N = {
+      en: {
+        appSubtitle: 'GST Billing, Catalog & IMEI Suite',
+        navDashboard: 'Dashboard',
+        navInvoice: 'New GST Bill',
+        navProducts: 'Products',
+        navImei: 'IMEI Tracker',
+        navHistory: 'Invoices',
+        newBillBtn: 'New Bill',
+        scanBoxBtn: 'Scan Box',
+        scannerTitle: 'Product Box & Label Scanner',
+        scannerSub: 'Scan with mobile camera, upload box photo (OCR), or lookup barcode to auto-fill details.',
+        dashTitle: 'Business Overview',
+        dashSub: 'Live metrics calculated from your catalog, IMEI inventory, and GST invoices.',
+        exportInvoices: 'Export Invoices CSV',
+        salesChartTitle: 'Sales & GST Collection (Recent Invoices)',
+        imeiChartTitle: 'IMEI Inventory Status',
+        recentInvoices: 'Recent Invoices',
+        viewAll: 'View all →',
+        lowStockAlerts: 'Stock Alerts',
+        manageStock: 'Manage →',
+        invTitle: 'GST Invoice Generator',
+        invSub: 'Auto-splits CGST/SGST (same state) or IGST (inter-state) and marks attached IMEIs as Sold.',
+        resetBtn: 'Reset Form',
+        saveInvoiceBtn: 'Save Invoice',
+        printInvoiceBtn: 'Print / PDF',
+        customerDetails: 'Customer & Invoice Details',
+        lineItems: 'Line Items',
+        prodTitle: 'Product Catalog',
+        prodSub: 'Manage phones, tablets, audio gear, and accessories with HSN codes & GST rates.',
+        imeiTitle: 'IMEI Tracker',
+        imeiSub: 'Track every handset by IMEI 1 & 2, variant, warranty expiry, and linked customer bill.',
+        histTitle: 'Saved GST Invoices',
+        histSub: 'Review past bills, toggle payment status, reprint PDFs, or export to CSV.'
+      },
+      hi: {
+        appSubtitle: 'जीएसटी बिलिंग, कैटलॉग और आईएमईआई सूट',
+        navDashboard: 'डैशबोर्ड',
+        navInvoice: 'नया जीएसटी बिल',
+        navProducts: 'प्रोडक्ट्स',
+        navImei: 'आईएमईआई ट्रैकर',
+        navHistory: 'इनवॉइस इतिहास',
+        newBillBtn: 'नया बिल',
+        scanBoxBtn: 'बॉक्स स्कैन',
+        scannerTitle: 'प्रोडक्ट बॉक्स व लेबल स्कैनर',
+        scannerSub: 'मोबाइल कैमरे या बॉक्स फ़ोटो (OCR) से ब्रांड, कीमत, फीचर्स और IMEI अपने आप जोड़ें।',
+        dashTitle: 'बिज़नेस ओवरव्यू',
+        dashSub: 'आपके कैटलॉग, आईएमईआई स्टॉक और जीएसटी बिलों से लाइव रिपोर्ट।',
+        exportInvoices: 'CSV एक्सपोर्ट करें',
+        salesChartTitle: 'बिक्री और जीएसटी कलेक्शन (हाल के बिल)',
+        imeiChartTitle: 'आईएमईआई स्टॉक स्थिति',
+        recentInvoices: 'हाल के बिल',
+        viewAll: 'सभी देखें →',
+        lowStockAlerts: 'स्टॉक अलर्ट',
+        manageStock: 'मैनेज करें →',
+        invTitle: 'जीएसटी इनवॉइस जनरेटर',
+        invSub: 'राज्य के अनुसार अपने आप CGST/SGST या IGST जोड़ें और IMEI को Sold मार्क करें।',
+        resetBtn: 'रीसेट करें',
+        saveInvoiceBtn: 'बिल सेव करें',
+        printInvoiceBtn: 'प्रिंट / PDF',
+        customerDetails: 'ग्राहक और बिल जानकारी',
+        lineItems: 'प्रोडक्ट आइटम',
+        prodTitle: 'प्रोडक्ट कैटलॉग',
+        prodSub: 'HSN कोड और GST रेट के साथ मोबाइल, टैबलेट और एक्सेसरीज़ मैनेज करें।',
+        imeiTitle: 'आईएमईआई ट्रैकर',
+        imeiSub: 'हर मोबाइल का IMEI 1 व 2, वारंटी और ग्राहक बिल एक जगह ट्रैक करें।',
+        histTitle: 'सेव किए गए जीएसटी बिल',
+        histSub: 'पुराने बिल देखें, पेमेंट स्टेटस बदलें और दोबारा प्रिंट करें।'
+      }
+    };
+
+    function getDefaultState() {
+      return {
+        lang: 'en',
+        settings: {
+          name: 'Smart Mobile & Electronics',
+          gstin: '27AAACR5055K1Z5',
+          phone: '+91 98230 11223',
+          address: 'Main Road, Mukhed, Nanded, Maharashtra - 431715',
+          state: 'Maharashtra',
+          terms: '1. Goods once sold will not be taken back. 2. Manufacturer warranty applies as per brand policy. 3. Subject to Nanded jurisdiction.'
+        },
+        products: [
+          { id: 'p1', name: 'Samsung Galaxy A55 5G (8/128GB)', brand: 'Samsung', category: 'Smartphones', hsn: '8517', cost: 28500, price: 32999, gst: 18, stock: 5, barcode: '8806095471012', features: '6.6" AMOLED 120Hz, 50MP OIS, 5000mAh, 5G' },
+          { id: 'p2', name: 'Redmi Note 13 Pro 5G (8/256GB)', brand: 'Xiaomi', category: 'Smartphones', hsn: '8517', cost: 20500, price: 24999, gst: 18, stock: 3, barcode: '6941812758421', features: '200MP OIS, Snapdragon 7s Gen 2, 67W Charging' },
+          { id: 'p3', name: 'OnePlus Nord CE4 Lite (8/128GB)', brand: 'OnePlus', category: 'Smartphones', hsn: '8517', cost: 16200, price: 18999, gst: 18, stock: 6, barcode: '6921815628910', features: '5500mAh Battery, 80W SUPERVOOC, 120Hz AMOLED' },
+          { id: 'p4', name: 'Realme Pad 2 WiFi (6/128GB)', brand: 'Realme', category: 'Tablets', hsn: '8471', cost: 13800, price: 16499, gst: 18, stock: 2 },
+          { id: 'p5', name: 'boAt Airdopes 141 TWS', brand: 'boAt', category: 'Audio', hsn: '8518', cost: 720, price: 1299, gst: 18, stock: 14 },
+          { id: 'p6', name: '65W Fast GaN Charger + Cable', brand: 'Portronics', category: 'Accessories', hsn: '8504', cost: 650, price: 1199, gst: 18, stock: 9 }
+        ],
+        imeis: [
+          { id: 'i1', productId: 'p1', imei1: '358492019283741', imei2: '358492019283742', variant: 'Awesome Navy', status: 'In Stock', customer: '', invoiceNo: '', warranty: '2028-01-01' },
+          { id: 'i2', productId: 'p1', imei1: '358492019283755', imei2: '358492019283756', variant: 'Awesome Iceblue', status: 'Sold', customer: 'Amit Deshmukh', invoiceNo: 'INV-2026-101', warranty: '2027-12-18' },
+          { id: 'i3', productId: 'p2', imei1: '864219053312018', imei2: '864219053312019', variant: 'Midnight Black', status: 'In Stock', customer: '', invoiceNo: '', warranty: '2028-01-01' },
+          { id: 'i4', productId: 'p2', imei1: '864219053312044', imei2: '864219053312045', variant: 'Coral Purple', status: 'Warranty', customer: 'Sneha Jadhav', invoiceNo: 'INV-2026-102', warranty: '2027-12-22' },
+          { id: 'i5', productId: 'p3', imei1: '359110229843101', imei2: '359110229843102', variant: 'Super Silver', status: 'In Stock', customer: '', invoiceNo: '', warranty: '2028-01-01' },
+          { id: 'i6', productId: 'p3', imei1: '359110229843115', imei2: '359110229843116', variant: 'Mega Blue', status: 'Sold', customer: 'Kiran Shinde', invoiceNo: 'INV-2026-103', warranty: '2027-12-28' }
+        ],
+        invoices: [
+          {
+            id: 'inv1', number: 'INV-2026-101', date: '2026-12-18',
+            customer: { name: 'Amit Deshmukh', phone: '9822103456', gstin: '', state: 'Maharashtra', addr: 'Degloor Road, Mukhed' },
+            payMode: 'UPI', status: 'Paid', discount: 500,
+            items: [{ productId: 'p1', name: 'Samsung Galaxy A55 5G (8/128GB)', hsn: '8517', qty: 1, rate: 27965, gst: 18, imei: '358492019283755' }],
+            taxable: 27465, taxTotal: 4943.7, grandTotal: 32409, isInterState: false
+          },
+          {
+            id: 'inv2', number: 'INV-2026-102', date: '2026-12-22',
+            customer: { name: 'Sneha Jadhav', phone: '9765432109', gstin: '', state: 'Maharashtra', addr: 'Shivaji Nagar, Nanded' },
+            payMode: 'Finance', status: 'Paid', discount: 0,
+            items: [
+              { productId: 'p2', name: 'Redmi Note 13 Pro 5G (8/256GB)', hsn: '8517', qty: 1, rate: 21185, gst: 18, imei: '864219053312044' },
+              { productId: 'p5', name: 'boAt Airdopes 141 TWS', hsn: '8518', qty: 1, rate: 1100, gst: 18, imei: '' }
+            ],
+            taxable: 22285, taxTotal: 4011.3, grandTotal: 26296, isInterState: false
+          },
+          {
+            id: 'inv3', number: 'INV-2026-103', date: '2026-12-28',
+            customer: { name: 'Kiran Shinde', phone: '9011223344', gstin: '29AABCS1429B1ZB', state: 'Karnataka', addr: 'Bidar, Karnataka' },
+            payMode: 'Bank Transfer', status: 'Pending', discount: 0,
+            items: [{ productId: 'p3', name: 'OnePlus Nord CE4 Lite (8/128GB)', hsn: '8517', qty: 1, rate: 16100, gst: 18, imei: '359110229843115' }],
+            taxable: 16100, taxTotal: 2898, grandTotal: 18998, isInterState: true
+          }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(getShopStorageKey(activeShopId));
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return getDefaultState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(getShopStorageKey(activeShopId), JSON.stringify(state));
+      } catch (e) {}
+      if (fbUser && fbDb) {
+        fbDb.collection('shops').doc(fbUser.uid).set({
+          updatedAt: new Date().toISOString(),
+          state: state
+        }, { merge: true }).catch(() => {});
+      }
+    }
+
+    let state = loadState();
+    let draftItems = [];
+    let salesChartInstance = null;
+    let imeiChartInstance = null;
+    let confirmCallback = null;
+
+    // ---------- HELPERS ----------
+    function fmtINR(n) {
+      const val = Number(n) || 0;
+      return '₹' + val.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    }
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function genId(prefix) {
+      return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    }
+
+    function nextInvoiceNumber() {
+      const year = new Date().getFullYear();
+      let maxNum = 100;
+      state.invoices.forEach(inv => {
+        const m = String(inv.number).match(/(\d+)$/);
+        if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+      });
+      return `INV-${year}-${maxNum + 1}`;
+    }
+
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'info' ? 'bg-slate-800 text-white' : 'bg-emerald-600 text-white';
+      el.className = `toast-enter pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2 ${colors}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function openConfirm(title, message, onOk) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-msg').textContent = message;
+      confirmCallback = onOk;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    function numberToWordsINR(num) {
+      num = Math.round(Number(num) || 0);
+      if (num === 0) return 'Zero Rupees Only';
+      const a = ['', 'One ', 'Two ', 'Three ', 'Four ', 'Five ', 'Six ', 'Seven ', 'Eight ', 'Nine ', 'Ten ',
+        'Eleven ', 'Twelve ', 'Thirteen ', 'Fourteen ', 'Fifteen ', 'Sixteen ', 'Seventeen ', 'Eighteen ', 'Nineteen '];
+      const b = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+      function twoDigit(n) {
+        if (n < 20) return a[n];
+        return b[Math.floor(n / 10)] + (n % 10 ? ' ' + a[n % 10] : ' ');
+      }
+      function threeDigit(n) {
+        let s = '';
+        if (n >= 100) { s += a[Math.floor(n / 100)] + 'Hundred '; n %= 100; }
+        if (n > 0) s += twoDigit(n);
+        return s;
+      }
+      let res = '';
+      const crore = Math.floor(num / 10000000); num %= 10000000;
+      const lakh = Math.floor(num / 100000); num %= 100000;
+      const thousand = Math.floor(num / 1000); num %= 1000;
+      if (crore) res += threeDigit(crore) + 'Crore ';
+      if (lakh) res += threeDigit(lakh) + 'Lakh ';
+      if (thousand) res += threeDigit(thousand) + 'Thousand ';
+      if (num) res += threeDigit(num);
+      return res.trim() + ' Rupees Only';
+    }
+
+    // ---------- LANGUAGE ----------
+    function applyLanguage() {
+      const dict = I18N[state.lang] || I18N.en;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.getElementById('lang-toggle-btn').textContent = state.lang === 'en' ? 'हिं / EN' : 'EN / हिं';
+    }
+
+    // ---------- NAVIGATION ----------
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById('tab-' + tabName);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.getAttribute('data-tab') === tabName;
+        btn.classList.toggle('tab-active', active);
+        btn.classList.toggle('text-slate-600', !active);
+      });
+
+      if (tabName === 'dashboard') renderDashboard();
+      if (tabName === 'products') renderProducts();
+      if (tabName === 'imei') renderIMEIs();
+      if (tabName === 'history') renderHistory();
+      if (tabName === 'invoice') renderInvoicePreview();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ---------- DASHBOARD ----------
+    function renderDashboard() {
+      document.getElementById('header-store-name').textContent = state.settings.name;
+      const totalSales = state.invoices.reduce((s, inv) => s + (Number(inv.grandTotal) || 0), 0);
+      const pendingAmt = state.invoices.filter(i => i.status === 'Pending').reduce((s, inv) => s + (Number(inv.grandTotal) || 0), 0);
+      const totalStock = state.products.reduce((s, p) => s + (Number(p.stock) || 0), 0);
+      const inStockImei = state.imeis.filter(i => i.status === 'In Stock').length;
+
+      const kpis = [
+        { label: 'Total Sales (Incl. GST)', value: fmtINR(totalSales), sub: `${state.invoices.length} invoices issued`, icon: 'indian-rupee', color: 'indigo' },
+        { label: 'Pending Payments', value: fmtINR(pendingAmt), sub: `${state.invoices.filter(i => i.status === 'Pending').length} unpaid bill(s)`, icon: 'clock', color: 'amber' },
+        { label: 'Catalog Stock Units', value: totalStock, sub: `${state.products.length} active SKUs`, icon: 'package', color: 'emerald' },
+        { label: 'IMEIs In Stock', value: inStockImei, sub: `${state.imeis.length} total tracked`, icon: 'scan-barcode', color: 'sky' }
+      ];
+
+      const colorMap = {
+        indigo: 'bg-indigo-50 text-indigo-600',
+        amber: 'bg-amber-50 text-amber-600',
+        emerald: 'bg-emerald-50 text-emerald-600',
+        sky: 'bg-sky-50 text-sky-600'
+      };
+
+      document.getElementById('dashboard-kpis').innerHTML = kpis.map(k => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-xs font-medium text-slate-500">${esc(k.label)}</p>
+            <p class="text-2xl font-bold text-slate-900 mt-1 truncate">${esc(k.value)}</p>
+            <p class="text-[11px] text-slate-500 mt-1">${esc(k.sub)}</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl ${colorMap[k.color]} flex items-center justify-center shrink-0">
+            <i data-lucide="${k.icon}" class="w-5 h-5"></i>
+          </div>
+        </div>
+      `).join('');
+
+      // Recent Invoices
+      const recent = [...state.invoices].slice(-5).reverse();
+      document.getElementById('recent-invoices-tbody').innerHTML = recent.length
+        ? recent.map(inv => `
+          <tr class="hover:bg-slate-50/70">
+            <td class="py-2.5 pr-3 font-mono text-xs font-semibold text-indigo-700">${esc(inv.number)}</td>
+            <td class="py-2.5 pr-3 font-medium text-slate-800">${esc(inv.customer.name)}</td>
+            <td class="py-2.5 pr-3 text-xs text-slate-500">${esc(inv.date)}</td>
+            <td class="py-2.5 pr-3 text-right font-semibold text-slate-900">${fmtINR(inv.grandTotal)}</td>
+            <td class="py-2.5 pl-2 text-right">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${inv.status === 'Paid' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${esc(inv.status)}</span>
+            </td>
+          </tr>
+        `).join('')
+        : `<tr><td colspan="5" class="py-6 text-center text-slate-400 text-xs">No invoices yet.</td></tr>`;
+
+      // Low Stock
+      const lowStock = state.products.filter(p => Number(p.stock) <= 3);
+      document.getElementById('low-stock-list').innerHTML = lowStock.length
+        ? lowStock.map(p => `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-amber-50/60 border border-amber-100">
+            <div class="min-w-0">
+              <p class="text-xs font-semibold text-slate-800 truncate">${esc(p.name)}</p>
+              <p class="text-[11px] text-slate-500">${esc(p.brand)} · HSN ${esc(p.hsn)}</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold shrink-0">${p.stock} left</span>
+          </div>
+        `).join('')
+        : `<p class="text-xs text-emerald-600 bg-emerald-50 p-3 rounded-xl">All products have healthy stock levels.</p>`;
+
+      // Charts
+      renderCharts();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderCharts() {
+      const salesCtx = document.getElementById('salesChart').getContext('2d');
+      if (salesChartInstance) salesChartInstance.destroy();
+      const recentInvs = [...state.invoices].slice(-7);
+      salesChartInstance = new Chart(salesCtx, {
+        type: 'bar',
+        data: {
+          labels: recentInvs.map(i => i.number.replace(/^INV-\d{4}-/, '#')),
+          datasets: [
+            {
+              label: 'Taxable Value (₹)',
+              data: recentInvs.map(i => Number(i.taxable) || 0),
+              backgroundColor: '#4f46e5',
+              borderRadius: 6
+            },
+            {
+              label: 'GST Amount (₹)',
+              data: recentInvs.map(i => Number(i.taxTotal) || 0),
+              backgroundColor: '#10b981',
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+          scales: {
+            x: { stacked: true, grid: { display: false } },
+            y: { stacked: true, beginAtZero: true, ticks: { callback: v => '₹' + v.toLocaleString('en-IN') } }
+          }
+        }
+      });
+
+      const imeiCtx = document.getElementById('imeiStatusChart').getContext('2d');
+      if (imeiChartInstance) imeiChartInstance.destroy();
+      const counts = {
+        'In Stock': state.imeis.filter(i => i.status === 'In Stock').length,
+        'Sold': state.imeis.filter(i => i.status === 'Sold').length,
+        'Warranty': state.imeis.filter(i => i.status === 'Warranty').length
+      };
+      document.getElementById('total-imei-badge').textContent = `${state.imeis.length} units`;
+      imeiChartInstance = new Chart(imeiCtx, {
+        type: 'doughnut',
+        data: {
+          labels: ['In Stock', 'Sold', 'Warranty'],
+          datasets: [{
+            data: [counts['In Stock'], counts['Sold'], counts['Warranty']],
+            backgroundColor: ['#0ea5e9', '#10b981', '#f59e0b'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '65%',
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+        }
+      });
+    }
+
+    // ---------- PRODUCTS ----------
+    function renderProducts() {
+      const q = (document.getElementById('prod-search').value || '').toLowerCase();
+      const cat = document.getElementById('prod-cat-filter').value;
+      const filtered = state.products.filter(p => {
+        const matchQ = p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q) || p.hsn.includes(q) || (p.barcode || '').includes(q) || (p.features || '').toLowerCase().includes(q);
+        const matchC = cat === 'All' || p.category === cat;
+        return matchQ && matchC;
+      });
+      document.getElementById('products-tbody').innerHTML = filtered.length
+        ? filtered.map(p => `
+          <tr class="hover:bg-slate-50/70">
+            <td class="px-4 py-3">
+              <div class="font-semibold text-slate-900">${esc(p.name)}</div>
+              <div class="text-xs text-slate-500">${esc(p.brand)}${p.barcode ? ` · <span class="font-mono text-[10px]">${esc(p.barcode)}</span>` : ''}</div>
+              ${p.features ? `<div class="text-[11px] text-indigo-700/90 mt-0.5 line-clamp-1">${esc(p.features)}</div>` : ''}
+            </td>
+            <td class="px-4 py-3 text-xs text-slate-600">${esc(p.category)}</td>
+            <td class="px-4 py-3 font-mono text-xs text-slate-600">${esc(p.hsn)}</td>
+            <td class="px-4 py-3 text-right text-slate-600">${fmtINR(p.cost)}</td>
+            <td class="px-4 py-3 text-right font-semibold text-slate-900">${fmtINR(p.price)}</td>
+            <td class="px-4 py-3 text-center"><span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-medium">${p.gst}%</span></td>
+            <td class="px-4 py-3 text-center">
+              <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${p.stock <= 3 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-50 text-emerald-700'}">${p.stock}</span>
+            </td>
+            <td class="px-4 py-3 text-right whitespace-nowrap">
+              <button data-edit-prod="${p.id}" class="p-1.5 rounded-lg text-slate-500 hover:bg-indigo-50 hover:text-indigo-600" title="Edit"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+              <button data-del-prod="${p.id}" class="p-1.5 rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </td>
+          </tr>
+        `).join('')
+        : `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">No matching products found.</td></tr>`;
+
+      document.querySelectorAll('[data-edit-prod]').forEach(btn => {
+        btn.addEventListener('click', () => openProductModal(btn.getAttribute('data-edit-prod')));
+      });
+      document.querySelectorAll('[data-del-prod]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-del-prod');
+          openConfirm('Delete Product', 'Remove this product from your catalog?', () => {
+            state.products = state.products.filter(p => p.id !== id);
+            saveState(); renderProducts(); renderDashboard();
+            showToast('Product deleted');
+          });
+        });
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openProductModal(id = null) {
+      const form = document.getElementById('product-form');
+      form.reset();
+      document.getElementById('prod-id').value = id || '';
+      document.getElementById('product-modal-title').textContent = id ? 'Edit Product' : 'Add Product';
+      if (id) {
+        const p = state.products.find(x => x.id === id);
+        if (p) {
+          document.getElementById('prod-name').value = p.name;
+          document.getElementById('prod-brand').value = p.brand;
+          document.getElementById('prod-category').value = p.category;
+          document.getElementById('prod-hsn').value = p.hsn;
+          document.getElementById('prod-gst').value = p.gst;
+          document.getElementById('prod-cost').value = p.cost;
+          document.getElementById('prod-price').value = p.price;
+          document.getElementById('prod-stock').value = p.stock;
+          document.getElementById('prod-barcode').value = p.barcode || '';
+          document.getElementById('prod-features').value = p.features || '';
+        }
+      }
+      const m = document.getElementById('product-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    // ---------- IMEI TRACKER ----------
+    function renderIMEIs() {
+      const q = (document.getElementById('imei-search').value || '').toLowerCase();
+      const st = document.getElementById('imei-status-filter').value;
+      const filtered = state.imeis.filter(item => {
+        const prod = state.products.find(p => p.id === item.productId);
+        const prodName = prod ? prod.name.toLowerCase() : '';
+        const matchQ = item.imei1.includes(q) || (item.imei2 || '').includes(q) || prodName.includes(q) ||
+          (item.customer || '').toLowerCase().includes(q) || (item.invoiceNo || '').toLowerCase().includes(q);
+        const matchS = st === 'All' || item.status === st;
+        return matchQ && matchS;
+      });
+      const badgeClass = s => s === 'In Stock' ? 'bg-sky-50 text-sky-700' : s === 'Sold' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700';
+
+      document.getElementById('imei-tbody').innerHTML = filtered.length
+        ? filtered.map(item => {
+          const prod = state.products.find(p => p.id === item.productId);
+          return `
+            <tr class="hover:bg-slate-50/70">
+              <td class="px-4 py-3 font-mono text-xs">
+                <div class="font-semibold text-slate-900">${esc(item.imei1)}</div>
+                ${item.imei2 ? `<div class="text-slate-400">${esc(item.imei2)}</div>` : ''}
+              </td>
+              <td class="px-4 py-3">
+                <div class="font-medium text-slate-800">${esc(prod ? prod.name : 'Deleted Product')}</div>
+                <div class="text-xs text-slate-500">${esc(item.variant || 'Standard')}</div>
+              </td>
+              <td class="px-4 py-3">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${badgeClass(item.status)}">${esc(item.status)}</span>
+              </td>
+              <td class="px-4 py-3 text-xs">
+                <div class="font-medium text-slate-800">${esc(item.customer || '—')}</div>
+                ${item.invoiceNo ? `<div class="font-mono text-indigo-600">${esc(item.invoiceNo)}</div>` : ''}
+              </td>
+              <td class="px-4 py-3 text-xs text-slate-600">${esc(item.warranty || '—')}</td>
+              <td class="px-4 py-3 text-right whitespace-nowrap">
+                <button data-edit-imei="${item.id}" class="p-1.5 rounded-lg text-slate-500 hover:bg-indigo-50 hover:text-indigo-600" title="Edit"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                <button data-del-imei="${item.id}" class="p-1.5 rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </td>
+            </tr>
+          `;
+        }).join('')
+        : `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">No IMEI records found.</td></tr>`;
+
+      document.querySelectorAll('[data-edit-imei]').forEach(btn => {
+        btn.addEventListener('click', () => openIMEIModal(btn.getAttribute('data-edit-imei')));
+      });
+      document.querySelectorAll('[data-del-imei]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-del-imei');
+          openConfirm('Delete IMEI Record', 'Are you sure you want to delete this IMEI record?', () => {
+            state.imeis = state.imeis.filter(x => x.id !== id);
+            saveState(); renderIMEIs(); renderDashboard();
+            showToast('IMEI record deleted');
+          });
+        });
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openIMEIModal(id = null) {
+      const sel = document.getElementById('imei-product');
+      sel.innerHTML = state.products.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
+      document.getElementById('imei-form').reset();
+      document.getElementById('imei-id').value = id || '';
+      document.getElementById('imei-modal-title').textContent = id ? 'Edit IMEI Record' : 'Add IMEI Record';
+      if (id) {
+        const it = state.imeis.find(x => x.id === id);
+        if (it) {
+          sel.value = it.productId;
+          document.getElementById('imei-1').value = it.imei1;
+          document.getElementById('imei-2').value = it.imei2 || '';
+          document.getElementById('imei-variant').value = it.variant || '';
+          document.getElementById('imei-status').value = it.status;
+          document.getElementById('imei-customer').value = it.customer || '';
+          document.getElementById('imei-warranty').value = it.warranty || '';
+        }
+      }
+      const m = document.getElementById('imei-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    // ---------- INVOICE GENERATOR ----------
+    function populateStateSelects() {
+      const opts = INDIAN_STATES.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+      document.getElementById('inv-cust-state').innerHTML = opts;
+      document.getElementById('set-state').innerHTML = opts;
+      const nss = document.getElementById('new-shop-state'); if (nss) nss.innerHTML = opts;
+    }
+
+    function resetInvoiceForm() {
+      document.getElementById('inv-number').value = nextInvoiceNumber();
+      document.getElementById('inv-date').value = todayISO();
+      document.getElementById('inv-status').value = 'Paid';
+      document.getElementById('inv-cust-name').value = '';
+      document.getElementById('inv-cust-phone').value = '';
+      document.getElementById('inv-cust-gstin').value = '';
+      document.getElementById('inv-cust-addr').value = '';
+      document.getElementById('inv-cust-state').value = state.settings.state || 'Maharashtra';
+      document.getElementById('inv-pay-mode').value = 'UPI';
+      document.getElementById('inv-discount').value = 0;
+
+      const firstProd = state.products[0];
+      draftItems = firstProd ? [{
+        id: genId('li'),
+        productId: firstProd.id,
+        name: firstProd.name,
+        hsn: firstProd.hsn,
+        qty: 1,
+        rate: Number((firstProd.price / (1 + firstProd.gst / 100)).toFixed(2)),
+        gst: firstProd.gst,
+        imei: ''
+      }] : [];
+      renderDraftItems();
+      renderInvoicePreview();
+    }
+
+    function renderDraftItems() {
+      const container = document.getElementById('inv-items-container');
+      container.innerHTML = draftItems.map((item, idx) => {
+        const availImeis = state.imeis.filter(im => im.productId === item.productId && im.status === 'In Stock');
+        return `
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2.5" data-item-id="${item.id}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex-1">
+                <label class="block text-[11px] font-medium text-slate-500 mb-1">Select Product</label>
+                <select data-field="productId" data-idx="${idx}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  ${state.products.map(p => `<option value="${p.id}" ${p.id === item.productId ? 'selected' : ''}>${esc(p.name)} (${fmtINR(p.price)} incl.)</option>`).join('')}
+                </select>
+              </div>
+              <button type="button" data-remove-li="${idx}" class="mt-5 p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600" title="Remove item">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div>
+                <label class="block text-[11px] font-medium text-slate-500 mb-0.5">HSN</label>
+                <input data-field="hsn" data-idx="${idx}" type="text" value="${esc(item.hsn)}" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs bg-white">
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Qty</label>
+                <input data-field="qty" data-idx="${idx}" type="number" min="1" value="${item.qty}" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs bg-white">
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Taxable Rate (₹)</label>
+                <input data-field="rate" data-idx="${idx}" type="number" min="0" step="0.01" value="${item.rate}" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs bg-white">
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-500 mb-0.5">GST %</label>
+                <select data-field="gst" data-idx="${idx}" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs bg-white">
+                  ${[0, 5, 12, 18, 28].map(r => `<option value="${r}" ${Number(item.gst) === r ? 'selected' : ''}>${r}%</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Attach IMEI (auto-marks Sold on save)</label>
+              <input data-field="imei" data-idx="${idx}" list="imei-list-${idx}" type="text" value="${esc(item.imei)}" placeholder="${availImeis.length ? availImeis.length + ' in-stock IMEI(s) available' : 'Optional IMEI number'}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono bg-white">
+              <datalist id="imei-list-${idx}">
+                ${availImeis.map(im => `<option value="${esc(im.imei1)}">${esc(im.variant || '')}</option>`).join('')}
+              </datalist>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-field]').forEach(el => {
+        el.addEventListener('input', e => {
+          const idx = parseInt(el.getAttribute('data-idx'), 10);
+          const field = el.getAttribute('data-field');
+          if (!draftItems[idx]) return;
+          if (field === 'productId') {
+            const p = state.products.find(x => x.id === el.value);
+            if (p) {
+              draftItems[idx].productId = p.id;
+              draftItems[idx].name = p.name;
+              draftItems[idx].hsn = p.hsn;
+              draftItems[idx].gst = p.gst;
+              draftItems[idx].rate = Number((p.price / (1 + p.gst / 100)).toFixed(2));
+              draftItems[idx].imei = '';
+              renderDraftItems();
+            }
+          } else if (field === 'qty' || field === 'rate' || field === 'gst') {
+            draftItems[idx][field] = Number(el.value) || 0;
+          } else {
+            draftItems[idx][field] = el.value;
+          }
+          renderInvoicePreview();
+        });
+      });
+
+      container.querySelectorAll('[data-remove-li]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.getAttribute('data-remove-li'), 10);
+          draftItems.splice(idx, 1);
+          renderDraftItems();
+          renderInvoicePreview();
+        });
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function calcInvoiceTotals(items, discount, custState) {
+      const isInterState = custState && state.settings.state && custState !== state.settings.state;
+      let subTaxable = 0;
+      let totalTax = 0;
+      items.forEach(it => {
+        const lineBase = (Number(it.qty) || 0) * (Number(it.rate) || 0);
+        subTaxable += lineBase;
+        totalTax += lineBase * ((Number(it.gst) || 0) / 100);
+      });
+      const disc = Math.min(Math.max(Number(discount) || 0, 0), subTaxable);
+      const ratio = subTaxable > 0 ? (subTaxable - disc) / subTaxable : 0;
+      const taxableAfterDisc = subTaxable - disc;
+      const taxAfterDisc = totalTax * ratio;
+      const rawGrand = taxableAfterDisc + taxAfterDisc;
+      const grandTotal = Math.round(rawGrand);
+      const roundOff = grandTotal - rawGrand;
+      return { subTaxable, disc, taxableAfterDisc, taxAfterDisc, roundOff, grandTotal, isInterState };
+    }
+
+    function renderInvoicePreview(overrideInv = null) {
+      const invNo = overrideInv ? overrideInv.number : (document.getElementById('inv-number').value || 'INV-DRAFT');
+      const invDate = overrideInv ? overrideInv.date : (document.getElementById('inv-date').value || todayISO());
+      const payStatus = overrideInv ? overrideInv.status : document.getElementById('inv-status').value;
+      const payMode = overrideInv ? overrideInv.payMode : document.getElementById('inv-pay-mode').value;
+      const cust = overrideInv ? overrideInv.customer : {
+        name: document.getElementById('inv-cust-name').value || 'Walk-in Customer',
+        phone: document.getElementById('inv-cust-phone').value,
+        gstin: document.getElementById('inv-cust-gstin').value,
+        state: document.getElementById('inv-cust-state').value || state.settings.state,
+        addr: document.getElementById('inv-cust-addr').value
+      };
+      const items = overrideInv ? overrideInv.items : draftItems;
+      const discount = overrideInv ? overrideInv.discount : (Number(document.getElementById('inv-discount').value) || 0);
+
+      const totals = calcInvoiceTotals(items, discount, cust.state);
+      const ruleBadge = document.getElementById('inv-tax-rule-badge');
+      if (ruleBadge) {
+        ruleBadge.textContent = totals.isInterState
+          ? `Inter-State (${cust.state}) → IGST`
+          : `Intra-State (${cust.state}) → CGST + SGST`;
+      }
+
+      document.getElementById('invoice-print-area').innerHTML = `
+        <div class="border-b-2 border-slate-900 pb-3 mb-4 flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-indigo-600">TAX INVOICE</div>
+            <h3 class="text-lg font-extrabold text-slate-900">${esc(state.settings.name)}</h3>
+            <p class="text-[11px] text-slate-600 max-w-xs">${esc(state.settings.address)}</p>
+            <p class="text-[11px] text-slate-700 mt-0.5"><strong>GSTIN:</strong> ${esc(state.settings.gstin)} &nbsp;|&nbsp; <strong>Ph:</strong> ${esc(state.settings.phone)}</p>
+          </div>
+          <div class="sm:text-right space-y-0.5">
+            <div class="font-mono font-bold text-sm text-slate-900">${esc(invNo)}</div>
+            <div class="text-[11px] text-slate-600">Date: <strong>${esc(invDate)}</strong></div>
+            <div class="text-[11px] text-slate-600">Mode: <strong>${esc(payMode)}</strong></div>
+            <div class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${payStatus === 'Paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${esc(payStatus.toUpperCase())}</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4 bg-slate-50 p-3 rounded-xl border border-slate-100">
+          <div>
+            <div class="text-[10px] font-bold uppercase text-slate-500">Billed To</div>
+            <div class="font-bold text-slate-900 text-sm">${esc(cust.name)}</div>
+            ${cust.addr ? `<div class="text-[11px] text-slate-600">${esc(cust.addr)}</div>` : ''}
+            ${cust.phone ? `<div class="text-[11px] text-slate-600">Ph: ${esc(cust.phone)}</div>` : ''}
+          </div>
+          <div class="sm:text-right">
+            <div class="text-[10px] font-bold uppercase text-slate-500">Place of Supply</div>
+            <div class="font-semibold text-slate-800">${esc(cust.state)}</div>
+            ${cust.gstin ? `<div class="text-[11px] text-slate-600 font-mono">GSTIN: ${esc(cust.gstin.toUpperCase())}</div>` : '<div class="text-[11px] text-slate-400">Consumer / Unregistered</div>'}
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-[11px] border-collapse mb-4">
+            <thead>
+              <tr class="bg-slate-900 text-white">
+                <th class="p-2 text-left rounded-tl-lg">#</th>
+                <th class="p-2 text-left">Item &amp; IMEI</th>
+                <th class="p-2 text-center">HSN</th>
+                <th class="p-2 text-center">Qty</th>
+                <th class="p-2 text-right">Rate</th>
+                <th class="p-2 text-center">GST</th>
+                <th class="p-2 text-right rounded-tr-lg">Amount</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 border-b border-slate-300">
+              ${items.length ? items.map((it, i) => {
+                const lineBase = (Number(it.qty) || 0) * (Number(it.rate) || 0);
+                const lineTot = lineBase * (1 + (Number(it.gst) || 0) / 100);
+                return `
+                  <tr>
+                    <td class="p-2 text-slate-500">${i + 1}</td>
+                    <td class="p-2">
+                      <div class="font-semibold text-slate-900">${esc(it.name)}</div>
+                      ${it.imei ? `<div class="font-mono text-[10px] text-slate-500">IMEI: ${esc(it.imei)}</div>` : ''}
+                    </td>
+                    <td class="p-2 text-center font-mono text-slate-600">${esc(it.hsn)}</td>
+                    <td class="p-2 text-center font-medium">${it.qty}</td>
+                    <td class="p-2 text-right">${fmtINR(it.rate)}</td>
+                    <td class="p-2 text-center">${it.gst}%</td>
+                    <td class="p-2 text-right font-semibold">${fmtINR(lineTot)}</td>
+                  </tr>
+                `;
+              }).join('') : `<tr><td colspan="7" class="p-4 text-center text-slate-400">Add at least one item to preview.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+          <div class="space-y-2">
+            <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+              <div class="text-[10px] font-bold uppercase text-slate-500">Amount in Words</div>
+              <div class="font-semibold text-slate-800 italic">${esc(numberToWordsINR(totals.grandTotal))}</div>
+            </div>
+            <div class="text-[10px] text-slate-500 leading-snug">
+              <div class="font-bold text-slate-700 mb-0.5">Terms &amp; Conditions:</div>
+              ${esc(state.settings.terms)}
+            </div>
+          </div>
+
+          <div class="space-y-1.5 text-xs bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <div class="flex justify-between"><span class="text-slate-600">Subtotal (Taxable)</span><span class="font-medium">${fmtINR(totals.subTaxable)}</span></div>
+            ${totals.disc > 0 ? `<div class="flex justify-between text-emerald-700"><span>Discount</span><span>- ${fmtINR(totals.disc)}</span></div>` : ''}
+            ${totals.isInterState
+              ? `<div class="flex justify-between"><span class="text-slate-600">IGST</span><span class="font-medium">${fmtINR(totals.taxAfterDisc)}</span></div>`
+              : `
+                <div class="flex justify-between"><span class="text-slate-600">CGST (50%)</span><span class="font-medium">${fmtINR(totals.taxAfterDisc / 2)}</span></div>
+                <div class="flex justify-between"><span class="text-slate-600">SGST (50%)</span><span class="font-medium">${fmtINR(totals.taxAfterDisc / 2)}</span></div>
+              `}
+            <div class="flex justify-between text-[11px] text-slate-500"><span>Round Off</span><span>${totals.roundOff >= 0 ? '+' : ''}${totals.roundOff.toFixed(2)}</span></div>
+            <div class="flex justify-between pt-2 border-t border-slate-300 text-sm font-extrabold text-slate-900">
+              <span>Grand Total</span>
+              <span class="text-indigo-700">${fmtINR(totals.grandTotal)}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-8 pt-4 border-t border-dashed border-slate-300 flex justify-between items-end text-[10px] text-slate-500">
+          <div>Customer Signature</div>
+          <div class="text-right">
+            <div class="font-bold text-slate-800 mb-6">For ${esc(state.settings.name)}</div>
+            <div>Authorized Signatory</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveCurrentInvoice() {
+      const custName = document.getElementById('inv-cust-name').value.trim();
+      if (!custName) {
+        showToast('Please enter Customer Name', 'error');
+        document.getElementById('inv-cust-name').focus();
+        return;
+      }
+      if (!draftItems.length) {
+        showToast('Add at least one line item', 'error');
+        return;
+      }
+      const invNo = document.getElementById('inv-number').value.trim() || nextInvoiceNumber();
+      const custState = document.getElementById('inv-cust-state').value;
+      const discount = Number(document.getElementById('inv-discount').value) || 0;
+      const totals = calcInvoiceTotals(draftItems, discount, custState);
+
+      const newInv = {
+        id: genId('inv'),
+        number: invNo,
+        date: document.getElementById('inv-date').value || todayISO(),
+        customer: {
+          name: custName,
+          phone: document.getElementById('inv-cust-phone').value.trim(),
+          gstin: document.getElementById('inv-cust-gstin').value.trim().toUpperCase(),
+          state: custState,
+          addr: document.getElementById('inv-cust-addr').value.trim()
+        },
+        payMode: document.getElementById('inv-pay-mode').value,
+        status: document.getElementById('inv-status').value,
+        discount,
+        items: JSON.parse(JSON.stringify(draftItems)),
+        taxable: Number(totals.taxableAfterDisc.toFixed(2)),
+        taxTotal: Number(totals.taxAfterDisc.toFixed(2)),
+        grandTotal: totals.grandTotal,
+        isInterState: totals.isInterState
+      };
+
+      // Deduct stock & mark IMEI as Sold
+      newInv.items.forEach(it => {
+        const prod = state.products.find(p => p.id === it.productId);
+        if (prod) prod.stock = Math.max(0, (Number(prod.stock) || 0) - (Number(it.qty) || 0));
+        if (it.imei && it.imei.trim()) {
+          const im = state.imeis.find(x => x.imei1 === it.imei.trim() || x.imei2 === it.imei.trim());
+          if (im) {
+            im.status = 'Sold';
+            im.customer = custName;
+            im.invoiceNo = invNo;
+          }
+        }
+      });
+
+      state.invoices.push(newInv);
+      saveState();
+      showToast(`Invoice ${invNo} saved & stock updated!`);
+      resetInvoiceForm();
+      renderDashboard();
+    }
+
+    // ---------- HISTORY ----------
+    function renderHistory() {
+      const q = (document.getElementById('hist-search').value || '').toLowerCase();
+      const st = document.getElementById('hist-status-filter').value;
+      const filtered = [...state.invoices].reverse().filter(inv => {
+        const matchQ = inv.number.toLowerCase().includes(q) || inv.customer.name.toLowerCase().includes(q) || (inv.customer.phone || '').includes(q);
+        const matchS = st === 'All' || inv.status === st;
+        return matchQ && matchS;
+      });
+      document.getElementById('history-tbody').innerHTML = filtered.length
+        ? filtered.map(inv => `
+          <tr class="hover:bg-slate-50/70">
+            <td class="px-4 py-3 font-mono text-xs font-semibold text-indigo-700">${esc(inv.number)}</td>
+            <td class="px-4 py-3 text-xs text-slate-600">${esc(inv.date)}</td>
+            <td class="px-4 py-3">
+              <div class="font-medium text-slate-900">${esc(inv.customer.name)}</div>
+              <div class="text-[11px] text-slate-500">${esc(inv.customer.phone || inv.customer.state)}</div>
+            </td>
+            <td class="px-4 py-3 text-xs text-slate-600">${esc(inv.payMode)}</td>
+            <td class="px-4 py-3 text-right text-xs text-slate-700">${fmtINR(inv.taxable)}</td>
+            <td class="px-4 py-3 text-right text-xs text-slate-700">${fmtINR(inv.taxTotal)}</td>
+            <td class="px-4 py-3 text-right font-bold text-slate-900">${fmtINR(inv.grandTotal)}</td>
+            <td class="px-4 py-3 text-center">
+              <button data-toggle-inv="${inv.id}" class="px-2.5 py-0.5 rounded-full text-xs font-semibold cursor-pointer transition ${inv.status === 'Paid' ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-amber-50 text-amber-700 hover:bg-amber-100'}" title="Click to toggle Paid/Pending">${esc(inv.status)}</button>
+            </td>
+            <td class="px-4 py-3 text-right whitespace-nowrap">
+              <button data-view-inv="${inv.id}" class="p-1.5 rounded-lg text-slate-500 hover:bg-indigo-50 hover:text-indigo-600" title="View & Print"><i data-lucide="printer" class="w-4 h-4"></i></button>
+              <button data-del-inv="${inv.id}" class="p-1.5 rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </td>
+          </tr>
+        `).join('')
+        : `<tr><td colspan="9" class="px-4 py-8 text-center text-slate-400">No invoices match your search.</td></tr>`;
+
+      document.querySelectorAll('[data-toggle-inv]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const inv = state.invoices.find(x => x.id === btn.getAttribute('data-toggle-inv'));
+          if (inv) {
+            inv.status = inv.status === 'Paid' ? 'Pending' : 'Paid';
+            saveState(); renderHistory(); renderDashboard();
+            showToast(`Marked ${inv.number} as ${inv.status}`);
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-view-inv]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const inv = state.invoices.find(x => x.id === btn.getAttribute('data-view-inv'));
+          if (inv) {
+            switchTab('invoice');
+            renderInvoicePreview(inv);
+            showToast(`Showing ${inv.number}. Click Print / PDF to export.`, 'info');
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-del-inv]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-del-inv');
+          openConfirm('Delete Invoice', 'Delete this saved invoice record?', () => {
+            state.invoices = state.invoices.filter(x => x.id !== id);
+            saveState(); renderHistory(); renderDashboard();
+            showToast('Invoice deleted');
+          });
+        });
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function exportInvoicesCSV() {
+      const headers = ['Invoice No', 'Date', 'Customer', 'Phone', 'State', 'Mode', 'Status', 'Taxable Value', 'GST Amount', 'Grand Total'];
+      const rows = state.invoices.map(i => [
+        i.number, i.date, `"${(i.customer.name || '').replace(/"/g, '""')}"`, i.customer.phone || '',
+        i.customer.state || '', i.payMode, i.status, i.taxable, i.taxTotal, i.grandTotal
+      ]);
+      const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `GST_Invoices_${todayISO()}.csv`;
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+      showToast('CSV exported successfully');
+    }
+
+
+    // ---------- BOX & LABEL SCANNER (CAMERA + OCR + BARCODE) ----------
+    const SAMPLE_BOX_CATALOG = {
+      s24fe: {
+        barcode: '8806095678912',
+        brand: 'Samsung',
+        name: 'Samsung Galaxy S24 FE 5G (8/128GB)',
+        category: 'Smartphones',
+        price: 59999,
+        cost: 51500,
+        hsn: '8517',
+        gst: 18,
+        variant: 'Graphite',
+        imei1: '357820114499001',
+        imei2: '357820114499002',
+        features: '6.7" Dynamic AMOLED 2X 120Hz, 50MP OIS Camera, Galaxy AI, 4700mAh, IP68, 5G',
+        raw: 'SAMSUNG Galaxy S24 FE 5G\n8GB RAM / 128GB Storage | Color: Graphite\n6.7" Dynamic AMOLED 2X 120Hz, 50MP OIS Camera, Galaxy AI, 4700mAh, IP68\nMRP: Rs. 59,999.00 (Incl. of all taxes)\nEAN: 8806095678912\nIMEI 1: 357820114499001\nIMEI 2: 357820114499002'
+      },
+      vivov40: {
+        barcode: '6932201445512',
+        brand: 'Vivo',
+        name: 'Vivo V40 5G (8/256GB)',
+        category: 'Smartphones',
+        price: 36999,
+        cost: 31800,
+        hsn: '8517',
+        gst: 18,
+        variant: 'Ganges Blue',
+        imei1: '869044051122331',
+        imei2: '869044051122332',
+        features: '50MP ZEISS Dual Camera, 5500mAh Battery, 80W FlashCharge, IP68, 5G',
+        raw: 'vivo V40 5G\n8GB / 256GB | Ganges Blue\n50MP ZEISS Dual Camera, 5500mAh Battery, 80W FlashCharge, IP68\nMRP: ₹36,999\nBarcode: 6932201445512\nIMEI1: 869044051122331\nIMEI2: 869044051122332'
+      },
+      iphone15: {
+        barcode: '0195949035944',
+        brand: 'Apple',
+        name: 'Apple iPhone 15 (128GB)',
+        category: 'Smartphones',
+        price: 69900,
+        cost: 61500,
+        hsn: '8517',
+        gst: 18,
+        variant: 'Black',
+        imei1: '354012998877661',
+        imei2: '354012998877662',
+        features: '6.1" Super Retina XDR, A16 Bionic Chip, 48MP Main Camera, Dynamic Island, USB-C',
+        raw: 'Apple iPhone 15 128GB Black\n6.1" Super Retina XDR, A16 Bionic Chip, 48MP Main Camera, Dynamic Island, USB-C\nMRP Rs. 69,900\nUPC: 0195949035944\nIMEI: 354012998877661\nIMEI2: 354012998877662'
+      }
+    };
+
+    const KNOWN_BRANDS = ['Samsung', 'Apple', 'Xiaomi', 'Redmi', 'OnePlus', 'Vivo', 'Oppo', 'Realme', 'Motorola', 'Nokia', 'Google', 'Poco', 'iQOO', 'Nothing', 'boAt', 'JBL', 'Sony', 'Portronics', 'Lenovo', 'HP', 'Dell'];
+
+    let cameraStream = null;
+    let barcodeScanInterval = null;
+
+    function stopCameraStream() {
+      if (barcodeScanInterval) { clearInterval(barcodeScanInterval); barcodeScanInterval = null; }
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+      const video = document.getElementById('scanner-video');
+      if (video) { video.srcObject = null; video.classList.add('hidden'); }
+      const ph = document.getElementById('camera-placeholder');
+      if (ph) ph.classList.remove('hidden');
+      const ov = document.getElementById('camera-overlay');
+      if (ov) ov.classList.add('hidden');
+      const startBtn = document.getElementById('start-camera-btn');
+      const capBtn = document.getElementById('capture-camera-btn');
+      const stopBtn = document.getElementById('stop-camera-btn');
+      if (startBtn) startBtn.classList.remove('hidden');
+      if (capBtn) { capBtn.classList.add('hidden'); capBtn.classList.remove('flex'); }
+      if (stopBtn) stopBtn.classList.add('hidden');
+    }
+
+    function openScannerModal() {
+      const m = document.getElementById('scanner-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      document.getElementById('scan-match-badge').classList.add('hidden');
+      document.getElementById('camera-status-msg').textContent = '';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeScannerModal() {
+      stopCameraStream();
+      closeModal('scanner-modal');
+    }
+
+    function switchScanMode(mode) {
+      if (mode !== 'camera') stopCameraStream();
+      document.querySelectorAll('.scan-mode-btn').forEach(btn => {
+        const active = btn.getAttribute('data-scan-mode') === mode;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('text-indigo-700', active);
+        btn.classList.toggle('shadow-xs', active);
+        btn.classList.toggle('text-slate-600', !active);
+      });
+      ['camera', 'upload', 'barcode'].forEach(p => {
+        document.getElementById('scan-pane-' + p).classList.toggle('hidden', p !== mode);
+      });
+    }
+
+    function fillScannerForm(data, badgeText = 'Details extracted') {
+      if (data.name) document.getElementById('scan-name').value = data.name;
+      if (data.brand) document.getElementById('scan-brand').value = data.brand;
+      if (data.category) document.getElementById('scan-category').value = data.category;
+      if (data.price != null && data.price !== '') {
+        document.getElementById('scan-price').value = data.price;
+        if (!data.cost) document.getElementById('scan-cost').value = Math.round(Number(data.price) * 0.86);
+      }
+      if (data.cost != null && data.cost !== '') document.getElementById('scan-cost').value = data.cost;
+      if (data.hsn) document.getElementById('scan-hsn').value = data.hsn;
+      if (data.gst != null) document.getElementById('scan-gst').value = data.gst;
+      if (data.features) document.getElementById('scan-features').value = data.features;
+      if (data.barcode) document.getElementById('scan-barcode').value = data.barcode;
+      if (data.variant) document.getElementById('scan-variant').value = data.variant;
+      if (data.imei1) document.getElementById('scan-imei1').value = data.imei1;
+      if (data.imei2) document.getElementById('scan-imei2').value = data.imei2;
+      if (data.raw) document.getElementById('ocr-raw-text').value = data.raw;
+
+      const badge = document.getElementById('scan-match-badge');
+      badge.textContent = badgeText;
+      badge.classList.remove('hidden');
+    }
+
+    function parseBoxText(text) {
+      const clean = (text || '').replace(/\r/g, '\n');
+      const lines = clean.split('\n').map(l => l.trim()).filter(Boolean);
+
+      // Brand detection
+      let brand = '';
+      for (const b of KNOWN_BRANDS) {
+        if (new RegExp('\\b' + b + '\\b', 'i').test(clean)) { brand = b; break; }
+      }
+
+      // IMEI detection (15 digits)
+      const imeis = [...new Set((clean.match(/\b\d{15}\b/g) || []))];
+
+      // Barcode EAN/UPC detection (8, 12, 13, 14 digits not matching IMEI)
+      const barcodes = (clean.match(/\b\d{12,14}\b/g) || []).filter(c => !imeis.some(im => im.includes(c)));
+
+      // MRP / Price detection
+      let price = '';
+      const mrpMatch = clean.match(/(?:MRP|PRICE|Rs\.?|INR|₹)\s*[:\-]?\s*([\d,]+(?:\.\d{1,2})?)/i);
+      if (mrpMatch) price = Number(mrpMatch[1].replace(/,/g, ''));
+
+      // RAM/Storage & key specs extraction
+      const featureTokens = [];
+      const ramStorage = clean.match(/\b\d{1,2}\s*GB\s*(?:RAM)?\s*[\/+]\s*\d{2,4}\s*(?:GB|TB)\b/i);
+      if (ramStorage) featureTokens.push(ramStorage[0].trim());
+      const cam = clean.match(/\b\d{2,3}\s*MP[^,\n]{0,20}/i);
+      if (cam) featureTokens.push(cam[0].trim());
+      const bat = clean.match(/\b\d{4,5}\s*mAh\b/i);
+      if (bat) featureTokens.push(bat[0].trim());
+      const chg = clean.match(/\b\d{2,3}\s*W\s*(?:Fast|Flash|SuperVOOC|Charging)?\b/i);
+      if (chg) featureTokens.push(chg[0].trim());
+      const disp = clean.match(/\b(?:AMOLED|OLED|Retina|LCD|120Hz|90Hz)\b/gi);
+      if (disp) featureTokens.push([...new Set(disp)].join(' '));
+      if (/\b5G\b/i.test(clean)) featureTokens.push('5G');
+      if (/\bIP6[78]\b/i.test(clean)) featureTokens.push((clean.match(/\bIP6[78]\b/i) || [])[0]);
+
+      // Product name (first descriptive line or brand + line)
+      let name = lines.find(l => brand && l.toLowerCase().includes(brand.toLowerCase()) && l.length < 65) || lines[0] || '';
+      if (ramStorage && name && !name.includes(ramStorage[0])) {
+        name = `${name} (${ramStorage[0].replace(/\s+/g, '')})`;
+      }
+
+      // Color / Variant
+      let variant = '';
+      const colMatch = clean.match(/(?:Colou?r|Variant)\s*[:\-]\s*([A-Za-z ]{3,24})/i);
+      if (colMatch) variant = colMatch[1].trim();
+
+      return {
+        brand: brand || '',
+        name: name.slice(0, 80),
+        price,
+        category: /pad|tab/i.test(clean) ? 'Tablets' : /buds|airdopes|ear|headphone|tws/i.test(clean) ? 'Audio' : /charger|cable|case|power/i.test(clean) ? 'Accessories' : 'Smartphones',
+        features: featureTokens.join(', ') || (lines[1] ? lines[1].slice(0, 80) : ''),
+        barcode: barcodes[0] || '',
+        imei1: imeis[0] || '',
+        imei2: imeis[1] || '',
+        variant,
+        raw: clean
+      };
+    }
+
+    async function runOCR(imageSource) {
+      const wrap = document.getElementById('ocr-progress-wrap');
+      const statusTxt = document.getElementById('ocr-status-text');
+      const pctTxt = document.getElementById('ocr-pct');
+      const bar = document.getElementById('ocr-progress-bar');
+
+      wrap.classList.remove('hidden');
+      statusTxt.textContent = 'Starting OCR engine...';
+      pctTxt.textContent = '5%';
+      bar.style.width = '5%';
+
+      if (!window.Tesseract) {
+        statusTxt.textContent = 'OCR library unavailable offline. Use Barcode or edit details manually.';
+        showToast('OCR unavailable offline — please enter details manually', 'error');
+        return;
+      }
+
+      try {
+        const result = await window.Tesseract.recognize(imageSource, 'eng', {
+          logger: m => {
+            if (m.status) statusTxt.textContent = m.status;
+            if (typeof m.progress === 'number') {
+              const p = Math.round(m.progress * 100);
+              pctTxt.textContent = p + '%';
+              bar.style.width = p + '%';
+            }
+          }
+        });
+        const text = (result && result.data && result.data.text) ? result.data.text : '';
+        if (!text.trim()) {
+          showToast('No clear text detected. Try closer lighting or manual entry.', 'info');
+          wrap.classList.add('hidden');
+          return;
+        }
+        const parsed = parseBoxText(text);
+        fillScannerForm(parsed, 'OCR complete — verify & save');
+        showToast('Box label scanned! Review details before saving.');
+      } catch (err) {
+        statusTxt.textContent = 'Could not read image text. Try a clearer photo.';
+        showToast('OCR scan failed — try a sharper photo', 'error');
+      } finally {
+        setTimeout(() => wrap.classList.add('hidden'), 1200);
+      }
+    }
+
+    async function startLiveCamera() {
+      const statusMsg = document.getElementById('camera-status-msg');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        statusMsg.textContent = 'Live camera API is not available in this browser view. Switch to "Box Photo" to use your mobile camera or upload a photo.';
+        showToast('Use "Box Photo" tab for mobile camera capture', 'info');
+        return;
+      }
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+        const video = document.getElementById('scanner-video');
+        video.srcObject = cameraStream;
+        await video.play();
+        video.classList.remove('hidden');
+        document.getElementById('camera-placeholder').classList.add('hidden');
+        document.getElementById('camera-overlay').classList.remove('hidden');
+        document.getElementById('start-camera-btn').classList.add('hidden');
+        const capBtn = document.getElementById('capture-camera-btn');
+        capBtn.classList.remove('hidden'); capBtn.classList.add('flex');
+        document.getElementById('stop-camera-btn').classList.remove('hidden');
+        statusMsg.textContent = 'Camera active. Align box label inside the green frame and tap "Capture & Read".';
+
+        // Native BarcodeDetector if supported (Android Chrome)
+        if ('BarcodeDetector' in window) {
+          try {
+            const detector = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'code_128', 'qr_code'] });
+            barcodeScanInterval = setInterval(async () => {
+              if (!cameraStream) return;
+              try {
+                const codes = await detector.detect(video);
+                if (codes && codes.length) {
+                  const val = codes[0].rawValue;
+                  document.getElementById('scan-barcode').value = val;
+                  lookupBarcodeCode(val);
+                  showToast('Barcode detected: ' + val);
+                }
+              } catch (e) {}
+            }, 1200);
+          } catch (e) {}
+        }
+      } catch (err) {
+        statusMsg.textContent = 'Camera permission blocked or unavailable here. Tap "Box Photo" tab to capture directly on your phone.';
+        showToast('Camera blocked — switch to "Box Photo" tab', 'info');
+      }
+    }
+
+    function lookupBarcodeCode(code) {
+      const c = (code || '').trim();
+      if (!c) { showToast('Enter a barcode or IMEI number', 'error'); return; }
+      const existingProd = state.products.find(p => p.barcode === c);
+      if (existingProd) {
+        fillScannerForm({
+          name: existingProd.name, brand: existingProd.brand, category: existingProd.category,
+          price: existingProd.price, cost: existingProd.cost, hsn: existingProd.hsn,
+          gst: existingProd.gst, features: existingProd.features || '', barcode: existingProd.barcode
+        }, 'Found in your catalog (+1 stock)');
+        showToast('Matched existing product in catalog!');
+        return;
+      }
+      const sampleHit = Object.values(SAMPLE_BOX_CATALOG).find(s => s.barcode === c || s.imei1 === c);
+      if (sampleHit) {
+        fillScannerForm(sampleHit, 'Found in sample database');
+        showToast('Matched sample box details!');
+        return;
+      }
+      document.getElementById('scan-barcode').value = c;
+      document.getElementById('scan-match-badge').textContent = 'New barcode — enter details';
+      document.getElementById('scan-match-badge').classList.remove('hidden');
+      showToast('Barcode saved to form. Fill product details or scan Box Photo.', 'info');
+    }
+
+
+    // ---------- MULTI-SHOP, FIREBASE CLOUD SYNC & PWA ----------
+    let fbApp = null, fbAuth = null, fbDb = null, fbUser = null;
+    let deferredInstallPrompt = null;
+
+    function updateSyncBadge(label, colorClass) {
+      const lbl = document.getElementById('sync-status-label');
+      const dot = document.getElementById('sync-status-dot');
+      if (lbl) lbl.textContent = label;
+      if (dot) dot.className = `w-2 h-2 rounded-full ${colorClass}`;
+      const idLbl = document.getElementById('active-shop-id-label');
+      if (idLbl) idLbl.textContent = fbUser ? fbUser.email : activeShopId;
+    }
+
+    function renderShopList() {
+      const list = loadShopsRegistry();
+      const wrap = document.getElementById('shop-list-container');
+      if (!wrap) return;
+      wrap.innerHTML = list.map(sh => {
+        const isCurrent = sh.id === activeShopId;
+        return `
+          <div class="flex items-center justify-between gap-2 p-3 rounded-xl border ${isCurrent ? 'border-indigo-300 bg-indigo-50/50' : 'border-slate-200 bg-white'}">
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-slate-900 truncate">${esc(sh.name)} ${isCurrent ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded-full bg-indigo-600 text-white">Active</span>' : ''}</div>
+              <div class="text-[11px] text-slate-500">${esc(sh.phone)} · ${esc(sh.state || 'Maharashtra')}</div>
+            </div>
+            ${isCurrent
+              ? '<span class="text-xs font-semibold text-indigo-700 shrink-0">Current</span>'
+              : `<button type="button" data-switch-shop="${esc(sh.id)}" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-indigo-600 transition shrink-0">Switch</button>`
+            }
+          </div>
+        `;
+      }).join('');
+
+      wrap.querySelectorAll('[data-switch-shop]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-switch-shop');
+          activeShopId = targetId;
+          try { localStorage.setItem(ACTIVE_SHOP_KEY, activeShopId); } catch (e) {}
+          state = loadState();
+          applyLanguage();
+          resetInvoiceForm();
+          renderDashboard(); renderProducts(); renderIMEIs(); renderHistory(); renderShopList();
+          updateSyncBadge(fbUser ? 'Cloud' : 'Local', fbUser ? 'bg-emerald-500' : 'bg-amber-400');
+          showToast('Switched shop account!');
+        });
+      });
+    }
+
+    function switchCloudTab(tab) {
+      document.querySelectorAll('.cloud-tab-btn').forEach(b => {
+        const active = b.getAttribute('data-cloud-tab') === tab;
+        b.classList.toggle('border-indigo-600', active);
+        b.classList.toggle('text-indigo-700', active);
+        b.classList.toggle('border-transparent', !active);
+        b.classList.toggle('text-slate-500', !active);
+      });
+      ['shops', 'firebase', 'install'].forEach(p => {
+        document.getElementById('cloud-pane-' + p).classList.toggle('hidden', p !== tab);
+      });
+    }
+
+    function loadScriptOnce(src) {
+      return new Promise((resolve, reject) => {
+        if (document.querySelector(`script[src="${src}"]`)) return resolve();
+        const sc = document.createElement('script');
+        sc.src = src; sc.onload = resolve; sc.onerror = reject;
+        document.head.appendChild(sc);
+      });
+    }
+
+    async function initFirebaseFromConfig(cfg) {
+      const statusEl = document.getElementById('fb-status-msg');
+      try {
+        statusEl.textContent = 'Loading Firebase SDK...';
+        await loadScriptOnce('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js');
+        await loadScriptOnce('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js');
+        await loadScriptOnce('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js');
+        if (!window.firebase.apps.length) {
+          fbApp = window.firebase.initializeApp(cfg);
+        } else {
+          fbApp = window.firebase.apps[0];
+        }
+        fbAuth = window.firebase.auth();
+        fbDb = window.firebase.firestore();
+        statusEl.textContent = 'Firebase connected! Sign in or register a shop account.';
+        fbAuth.onAuthStateChanged(user => {
+          fbUser = user;
+          const badge = document.getElementById('fb-user-badge');
+          const outBtn = document.getElementById('fb-signout-btn');
+          if (user) {
+            badge.textContent = 'Signed in: ' + user.email;
+            badge.className = 'text-[11px] font-semibold text-emerald-700';
+            outBtn.classList.remove('hidden');
+            updateSyncBadge('Cloud', 'bg-emerald-500');
+          } else {
+            badge.textContent = 'Not signed in';
+            badge.className = 'text-[11px] font-medium text-slate-500';
+            outBtn.classList.add('hidden');
+            updateSyncBadge('Local', 'bg-amber-400');
+          }
+        });
+      } catch (err) {
+        statusEl.textContent = 'Failed to connect Firebase. Check config JSON & internet.';
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('pwa-install-btn');
+      if (btn) btn.classList.remove('hidden');
+    });
+
+    // ---------- EVENT WIRING ----------
+    document.addEventListener('DOMContentLoaded', () => {
+      populateStateSelects();
+      applyLanguage();
+      resetInvoiceForm();
+      renderDashboard();
+
+      // Multi-Shop Cloud & PWA events
+      document.getElementById('cloud-account-btn').addEventListener('click', () => {
+        renderShopList();
+        try {
+          const savedCfg = localStorage.getItem(FB_CONFIG_KEY);
+          if (savedCfg) document.getElementById('fb-config-input').value = savedCfg;
+        } catch (e) {}
+        const m = document.getElementById('cloud-modal');
+        m.classList.remove('hidden'); m.classList.add('flex');
+        if (window.lucide) lucide.createIcons();
+      });
+      document.querySelectorAll('.cloud-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchCloudTab(btn.getAttribute('data-cloud-tab')));
+      });
+      document.getElementById('new-shop-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('new-shop-name').value.trim();
+        const phone = document.getElementById('new-shop-phone').value.trim();
+        const pin = document.getElementById('new-shop-pin').value.trim();
+        const st = document.getElementById('new-shop-state').value || 'Maharashtra';
+        const newId = 'sh_' + Date.now().toString(36);
+        const list = loadShopsRegistry();
+        list.push({ id: newId, name, phone, pin, state: st });
+        saveShopsRegistry(list);
+        activeShopId = newId;
+        try { localStorage.setItem(ACTIVE_SHOP_KEY, newId); } catch (err) {}
+        state = getDefaultState();
+        state.settings.name = name;
+        state.settings.phone = phone;
+        state.settings.state = st;
+        saveState();
+        document.getElementById('new-shop-form').reset();
+        resetInvoiceForm(); renderDashboard(); renderProducts(); renderIMEIs(); renderHistory(); renderShopList();
+        updateSyncBadge(fbUser ? 'Cloud' : 'Local', fbUser ? 'bg-emerald-500' : 'bg-amber-400');
+        showToast(`Shop "${name}" created & active!`);
+      });
+      document.getElementById('fb-save-config-btn').addEventListener('click', () => {
+        const raw = document.getElementById('fb-config-input').value.trim();
+        try {
+          const cfg = JSON.parse(raw);
+          try { localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(cfg, null, 2)); } catch (e) {}
+          initFirebaseFromConfig(cfg);
+        } catch (err) {
+          showToast('Invalid Firebase JSON config', 'error');
+        }
+      });
+      document.getElementById('fb-clear-config-btn').addEventListener('click', () => {
+        try { localStorage.removeItem(FB_CONFIG_KEY); } catch (e) {}
+        fbUser = null; fbDb = null;
+        document.getElementById('fb-config-input').value = '';
+        document.getElementById('fb-status-msg').textContent = 'Disconnected. Running in Local mode.';
+        updateSyncBadge('Local', 'bg-amber-400');
+        showToast('Firebase disconnected');
+      });
+      document.getElementById('fb-signin-btn').addEventListener('click', async () => {
+        if (!fbAuth) { showToast('Connect Firebase config first', 'error'); return; }
+        const email = document.getElementById('fb-email').value.trim();
+        const pass = document.getElementById('fb-password').value;
+        try {
+          await fbAuth.signInWithEmailAndPassword(email, pass);
+          showToast('Signed in to Cloud!');
+        } catch (err) { showToast(err.message || 'Sign in failed', 'error'); }
+      });
+      document.getElementById('fb-signup-btn').addEventListener('click', async () => {
+        if (!fbAuth) { showToast('Connect Firebase config first', 'error'); return; }
+        const email = document.getElementById('fb-email').value.trim();
+        const pass = document.getElementById('fb-password').value;
+        try {
+          await fbAuth.createUserWithEmailAndPassword(email, pass);
+          showToast('Cloud shop registered!');
+        } catch (err) { showToast(err.message || 'Registration failed', 'error'); }
+      });
+      document.getElementById('fb-signout-btn').addEventListener('click', async () => {
+        if (fbAuth) await fbAuth.signOut();
+        showToast('Signed out');
+      });
+      document.getElementById('fb-push-btn').addEventListener('click', async () => {
+        if (!fbUser || !fbDb) { showToast('Sign in to Firebase first', 'error'); return; }
+        try {
+          await fbDb.collection('shops').doc(fbUser.uid).set({ updatedAt: new Date().toISOString(), state });
+          showToast('All shop data synced to Cloud!');
+        } catch (err) { showToast(err.message || 'Push failed', 'error'); }
+      });
+      document.getElementById('fb-pull-btn').addEventListener('click', async () => {
+        if (!fbUser || !fbDb) { showToast('Sign in to Firebase first', 'error'); return; }
+        try {
+          const doc = await fbDb.collection('shops').doc(fbUser.uid).get();
+          if (doc.exists && doc.data().state) {
+            state = doc.data().state;
+            try { localStorage.setItem(getShopStorageKey(activeShopId), JSON.stringify(state)); } catch (e) {}
+            applyLanguage(); resetInvoiceForm(); renderDashboard(); renderProducts(); renderIMEIs(); renderHistory();
+            showToast('Latest data pulled from Cloud!');
+          } else {
+            showToast('No cloud backup found for this account yet', 'info');
+          }
+        } catch (err) { showToast(err.message || 'Pull failed', 'error'); }
+      });
+      document.getElementById('pwa-install-btn').addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        document.getElementById('pwa-install-btn').classList.add('hidden');
+      });
+
+      // Box Scanner events
+      document.getElementById('open-scanner-header-btn').addEventListener('click', openScannerModal);
+      document.getElementById('open-scanner-prod-btn').addEventListener('click', openScannerModal);
+      document.getElementById('close-scanner-btn').addEventListener('click', closeScannerModal);
+      document.querySelectorAll('.scan-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchScanMode(btn.getAttribute('data-scan-mode')));
+      });
+      document.getElementById('start-camera-btn').addEventListener('click', startLiveCamera);
+      document.getElementById('stop-camera-btn').addEventListener('click', stopCameraStream);
+      document.getElementById('capture-camera-btn').addEventListener('click', () => {
+        const video = document.getElementById('scanner-video');
+        const canvas = document.getElementById('scanner-canvas');
+        if (!video || !video.videoWidth) return;
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0);
+        runOCR(canvas);
+      });
+      document.getElementById('box-photo-input').addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const imgUrl = ev.target.result;
+          const img = document.getElementById('box-photo-preview');
+          img.src = imgUrl;
+          document.getElementById('box-photo-preview-wrap').classList.remove('hidden');
+          runOCR(imgUrl);
+        };
+        reader.readAsDataURL(file);
+      });
+      document.getElementById('barcode-lookup-btn').addEventListener('click', () => {
+        lookupBarcodeCode(document.getElementById('barcode-lookup-input').value);
+      });
+      document.querySelectorAll('[data-sample-box]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const s = SAMPLE_BOX_CATALOG[btn.getAttribute('data-sample-box')];
+          if (s) {
+            fillScannerForm(s, 'Sample box loaded');
+            showToast('Loaded sample box: ' + s.name);
+          }
+        });
+      });
+      document.getElementById('reparse-ocr-btn').addEventListener('click', () => {
+        const raw = document.getElementById('ocr-raw-text').value;
+        fillScannerForm(parseBoxText(raw), 'Re-parsed text');
+      });
+      document.getElementById('scanned-product-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('scan-name').value.trim();
+        const brand = document.getElementById('scan-brand').value.trim();
+        const category = document.getElementById('scan-category').value;
+        const price = Number(document.getElementById('scan-price').value) || 0;
+        const cost = Number(document.getElementById('scan-cost').value) || Math.round(price * 0.86);
+        const hsn = document.getElementById('scan-hsn').value.trim() || '8517';
+        const gst = Number(document.getElementById('scan-gst').value) || 18;
+        const features = document.getElementById('scan-features').value.trim();
+        const barcode = document.getElementById('scan-barcode').value.trim();
+        const variant = document.getElementById('scan-variant').value.trim() || 'Standard';
+        const imei1 = document.getElementById('scan-imei1').value.trim();
+        const imei2 = document.getElementById('scan-imei2').value.trim();
+
+        let prod = state.products.find(p => (barcode && p.barcode === barcode) || p.name.toLowerCase() === name.toLowerCase());
+        if (prod) {
+          prod.stock = (Number(prod.stock) || 0) + 1;
+          if (features) prod.features = features;
+          if (barcode) prod.barcode = barcode;
+          if (price > 0) prod.price = price;
+        } else {
+          prod = { id: genId('p'), name, brand, category, hsn, cost, price, gst, stock: 1, barcode, features };
+          state.products.unshift(prod);
+        }
+
+        let imeiAdded = false;
+        if (imei1 && !state.imeis.some(im => im.imei1 === imei1)) {
+          const nextYear = new Date();
+          nextYear.setFullYear(nextYear.getFullYear() + 1);
+          state.imeis.unshift({
+            id: genId('i'), productId: prod.id, imei1, imei2, variant,
+            status: 'In Stock', customer: '', invoiceNo: '',
+            warranty: nextYear.toISOString().slice(0, 10)
+          });
+          imeiAdded = true;
+        }
+
+        saveState();
+        document.getElementById('scanned-product-form').reset();
+        closeScannerModal();
+        renderProducts(); renderIMEIs(); renderDashboard(); renderDraftItems();
+        showToast(imeiAdded ? `${name} & IMEI saved to catalog!` : `${name} saved to catalog (+1 stock)!`);
+      });
+
+      // Nav tabs
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+      });
+      document.querySelectorAll('[data-goto]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-goto')));
+      });
+      document.getElementById('quick-new-bill-btn').addEventListener('click', () => {
+        resetInvoiceForm(); switchTab('invoice');
+      });
+
+      // Lang toggle
+      document.getElementById('lang-toggle-btn').addEventListener('click', () => {
+        state.lang = state.lang === 'en' ? 'hi' : 'en';
+        saveState(); applyLanguage();
+      });
+
+      // Close modals
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close')));
+      });
+
+      // Confirm modal
+      document.getElementById('confirm-cancel-btn').addEventListener('click', () => closeModal('confirm-modal'));
+      document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+        if (confirmCallback) confirmCallback();
+        confirmCallback = null;
+        closeModal('confirm-modal');
+      });
+
+      // Settings modal
+      document.getElementById('settings-btn').addEventListener('click', () => {
+        document.getElementById('set-name').value = state.settings.name;
+        document.getElementById('set-gstin').value = state.settings.gstin;
+        document.getElementById('set-phone').value = state.settings.phone;
+        document.getElementById('set-address').value = state.settings.address;
+        document.getElementById('set-state').value = state.settings.state;
+        document.getElementById('set-terms').value = state.settings.terms;
+        const m = document.getElementById('settings-modal');
+        m.classList.remove('hidden'); m.classList.add('flex');
+      });
+      document.getElementById('settings-form').addEventListener('submit', e => {
+        e.preventDefault();
+        state.settings = {
+          name: document.getElementById('set-name').value.trim(),
+          gstin: document.getElementById('set-gstin').value.trim().toUpperCase(),
+          phone: document.getElementById('set-phone').value.trim(),
+          address: document.getElementById('set-address').value.trim(),
+          state: document.getElementById('set-state').value,
+          terms: document.getElementById('set-terms').value.trim()
+        };
+        saveState(); closeModal('settings-modal');
+        renderDashboard(); renderInvoicePreview();
+        showToast('Store settings updated');
+      });
+      document.getElementById('reset-demo-data-btn').addEventListener('click', () => {
+        openConfirm('Reset Sample Data', 'Restore default sample products, IMEIs, and invoices?', () => {
+          state = getDefaultState();
+          saveState(); closeModal('settings-modal');
+          resetInvoiceForm(); renderDashboard(); renderProducts(); renderIMEIs(); renderHistory();
+          showToast('Sample data restored');
+        });
+      });
+
+      // Product CRUD
+      document.getElementById('open-add-product-btn').addEventListener('click', () => openProductModal(null));
+      document.getElementById('prod-search').addEventListener('input', renderProducts);
+      document.getElementById('prod-cat-filter').addEventListener('change', renderProducts);
+      document.getElementById('product-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const id = document.getElementById('prod-id').value;
+        const obj = {
+          id: id || genId('p'),
+          name: document.getElementById('prod-name').value.trim(),
+          brand: document.getElementById('prod-brand').value.trim(),
+          category: document.getElementById('prod-category').value,
+          hsn: document.getElementById('prod-hsn').value.trim() || '8517',
+          gst: Number(document.getElementById('prod-gst').value) || 0,
+          cost: Number(document.getElementById('prod-cost').value) || 0,
+          price: Number(document.getElementById('prod-price').value) || 0,
+          stock: Number(document.getElementById('prod-stock').value) || 0,
+          barcode: document.getElementById('prod-barcode').value.trim(),
+          features: document.getElementById('prod-features').value.trim()
+        };
+        if (id) {
+          const i = state.products.findIndex(x => x.id === id);
+          if (i !== -1) state.products[i] = obj;
+        } else {
+          state.products.push(obj);
+        }
+        saveState(); closeModal('product-modal'); renderProducts(); renderDashboard(); renderDraftItems();
+        showToast(id ? 'Product updated' : 'Product added');
+      });
+
+      // IMEI CRUD
+      document.getElementById('open-add-imei-btn').addEventListener('click', () => openIMEIModal(null));
+      document.getElementById('imei-search').addEventListener('input', renderIMEIs);
+      document.getElementById('imei-status-filter').addEventListener('change', renderIMEIs);
+      document.getElementById('imei-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const id = document.getElementById('imei-id').value;
+        const existing = id ? state.imeis.find(x => x.id === id) : null;
+        const obj = {
+          id: id || genId('i'),
+          productId: document.getElementById('imei-product').value,
+          imei1: document.getElementById('imei-1').value.trim(),
+          imei2: document.getElementById('imei-2').value.trim(),
+          variant: document.getElementById('imei-variant').value.trim(),
+          status: document.getElementById('imei-status').value,
+          customer: document.getElementById('imei-customer').value.trim(),
+          invoiceNo: existing ? existing.invoiceNo : '',
+          warranty: document.getElementById('imei-warranty').value
+        };
+        if (id) {
+          const idx = state.imeis.findIndex(x => x.id === id);
+          if (idx !== -1) state.imeis[idx] = obj;
+        } else {
+          state.imeis.unshift(obj);
+        }
+        saveState(); closeModal('imei-modal'); renderIMEIs(); renderDashboard();
+        showToast(id ? 'IMEI updated' : 'IMEI added');
+      });
+
+      // Invoice Builder events
+      ['inv-number', 'inv-date', 'inv-status', 'inv-cust-name', 'inv-cust-phone', 'inv-cust-gstin', 'inv-cust-state', 'inv-cust-addr', 'inv-pay-mode', 'inv-discount']
+        .forEach(id => {
+          document.getElementById(id).addEventListener('input', () => renderInvoicePreview());
+          document.getElementById(id).addEventListener('change', () => renderInvoicePreview());
+        });
+
+      document.getElementById('add-line-item-btn').addEventListener('click', () => {
+        const p = state.products[0];
+        if (!p) { showToast('Add a product in Catalog first', 'error'); return; }
+        draftItems.push({
+          id: genId('li'),
+          productId: p.id, name: p.name, hsn: p.hsn, qty: 1,
+          rate: Number((p.price / (1 + p.gst / 100)).toFixed(2)), gst: p.gst, imei: ''
+        });
+        renderDraftItems(); renderInvoicePreview();
+      });
+
+      document.getElementById('inv-reset-btn').addEventListener('click', resetInvoiceForm);
+      document.getElementById('inv-save-btn').addEventListener('click', saveCurrentInvoice);
+      document.getElementById('inv-print-btn').addEventListener('click', () => window.print());
+
+      // History & CSV
+      document.getElementById('hist-search').addEventListener('input', renderHistory);
+      document.getElementById('hist-status-filter').addEventListener('change', renderHistory);
+      document.getElementById('export-csv-dash-btn').addEventListener('click', exportInvoicesCSV);
+      document.getElementById('export-csv-hist-btn').addEventListener('click', exportInvoicesCSV);
+
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
