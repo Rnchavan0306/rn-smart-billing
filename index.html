@@ -18,163 +18,93 @@
     * { box-sizing: border-box; }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans Devanagari', sans-serif;
-      background-color: #dbeafe;
-      background-image:
-        radial-gradient(ellipse 60% 45% at 10% 10%, rgba(99, 102, 241, 0.34) 0%, transparent 65%),
-        radial-gradient(ellipse 55% 45% at 90% 14%, rgba(6, 182, 212, 0.32) 0%, transparent 65%),
-        radial-gradient(ellipse 50% 40% at 75% 88%, rgba(16, 185, 129, 0.24) 0%, transparent 65%),
-        radial-gradient(ellipse 45% 40% at 18% 85%, rgba(168, 85, 247, 0.22) 0%, transparent 65%),
-        linear-gradient(rgba(79, 70, 229, 0.045) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(6, 182, 212, 0.045) 1px, transparent 1px),
-        linear-gradient(155deg, #e0e7ff 0%, #f0f9ff 48%, #ecfdf5 100%);
-      background-size: auto, auto, auto, auto, 38px 38px, 38px 38px, auto;
-      background-attachment: fixed;
+      background: linear-gradient(160deg, #eef4ff 0%, #f5f8ff 50%, #e8f1ff 100%);
       color: #0f172a;
+      overflow-x: hidden;
     }
-    /* Ultra-Glossy Crystal Glass Header */
-    header.no-print {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(255, 255, 255, 0.56) 100%) !important;
-      backdrop-filter: blur(22px) saturate(180%);
-      -webkit-backdrop-filter: blur(22px) saturate(180%);
-      box-shadow:
-        0 14px 36px -14px rgba(55, 48, 163, 0.24),
-        inset 0 1px 0 rgba(255, 255, 255, 0.95),
-        inset 0 -1px 0 rgba(99, 102, 241, 0.16);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.7) !important;
-      position: sticky;
+    /* Deep Navy 3D Sidebar */
+    #app-sidebar {
+      background: linear-gradient(180deg, #071e54 0%, #0a2a75 55%, #041338 100%);
+      box-shadow: 6px 0 28px -10px rgba(7, 30, 84, 0.45);
     }
-    header.no-print::after {
-      content: '';
-      position: absolute;
-      left: 0; right: 0; bottom: 0; height: 2px;
-      background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.7), rgba(6, 182, 212, 0.8), rgba(16, 185, 129, 0.65), transparent);
-      pointer-events: none;
+    .side-nav-btn {
+      color: rgba(255, 255, 255, 0.86);
+      border-radius: 12px;
+      transition: all 0.16s ease;
     }
-    /* Glossy Digital 3D Active Nav Pill */
-    .tab-active {
-      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 55%, #06b6d4 100%) !important;
+    .side-nav-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+    .side-nav-btn.tab-active {
+      background: linear-gradient(90deg, #1d74ff 0%, #0095ff 100%) !important;
       color: #ffffff !important;
       font-weight: 700;
-      box-shadow:
-        0 6px 18px -4px rgba(79, 70, 229, 0.55),
-        0 2px 0 rgba(49, 46, 129, 0.5),
-        inset 0 1px 1px rgba(255, 255, 255, 0.55);
-      transform: translateY(-1px);
+      box-shadow: 0 6px 18px -4px rgba(29, 116, 255, 0.6), inset 0 1px 0 rgba(255,255,255,0.4);
+      transform: translateX(2px);
     }
-    /* Glossy Digital 3D Glass Panels & Cards */
-    .card-3d,
+    /* Top Header */
+    header.no-print {
+      background: rgba(255, 255, 255, 0.94) !important;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid #e2e8f0 !important;
+      box-shadow: 0 6px 22px -12px rgba(15, 23, 42, 0.12);
+    }
+    /* Hero Blue Wave Banner */
+    .hero-wave-banner {
+      background: linear-gradient(105deg, #0043c6 0%, #0a68ff 48%, #00a6ff 100%);
+      box-shadow: 0 16px 34px -14px rgba(0, 74, 210, 0.48), inset 0 1px 0 rgba(255,255,255,0.35);
+      position: relative;
+      overflow: hidden;
+    }
+    /* Admin Royal Blue Banner */
+    #admin-dash-banner {
+      background: linear-gradient(105deg, #032d8f 0%, #0b58e8 52%, #0088ff 100%) !important;
+      box-shadow: 0 16px 32px -14px rgba(3, 45, 143, 0.46), inset 0 1px 0 rgba(255,255,255,0.3);
+      border: 1px solid rgba(255,255,255,0.22) !important;
+    }
+    /* Soft White Elevated Cards */
     main section > .grid > div.bg-white,
     main section > .bg-white.rounded-2xl {
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.82) 0%, rgba(248, 250, 252, 0.62) 100%) !important;
-      backdrop-filter: blur(20px) saturate(170%);
-      -webkit-backdrop-filter: blur(20px) saturate(170%);
-      border: 1px solid rgba(255, 255, 255, 0.85) !important;
-      box-shadow:
-        0 22px 48px -20px rgba(30, 27, 75, 0.25),
-        0 8px 20px -10px rgba(6, 182, 212, 0.16),
-        inset 0 2px 1px rgba(255, 255, 255, 0.96),
-        inset 0 -1px 0 rgba(99, 102, 241, 0.12) !important;
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+      background: #ffffff;
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 14px 30px -16px rgba(15, 23, 42, 0.16), 0 4px 10px -6px rgba(15, 23, 42, 0.06);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-    /* Interactive Glossy KPI Cards with Light Sweep */
+    /* 4 Color-Tinted Glossy 3D KPI Cards */
     #dashboard-kpis > div {
-      transform-style: preserve-3d;
-      perspective: 950px;
-      will-change: transform;
-      position: relative;
-      overflow: hidden;
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.90) 0%, rgba(238, 242, 255, 0.68) 55%, rgba(236, 254, 255, 0.72) 100%) !important;
-    }
-    #dashboard-kpis > div::before {
-      content: '';
-      position: absolute;
-      top: -60%; left: -40%; width: 65%; height: 220%;
-      background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.72) 50%, transparent 80%);
-      transform: rotate(18deg) translateX(-140%);
-      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-      pointer-events: none;
-    }
-    #dashboard-kpis > div:hover::before {
-      transform: rotate(18deg) translateX(260%);
+      border: 1px solid rgba(255,255,255,0.95) !important;
+      box-shadow: 0 14px 28px -14px rgba(15, 23, 42, 0.18), inset 0 2px 0 rgba(255,255,255,0.95) !important;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
     #dashboard-kpis > div:hover {
-      box-shadow:
-        0 28px 54px -16px rgba(79, 70, 229, 0.34),
-        0 0 26px -6px rgba(6, 182, 212, 0.35),
-        inset 0 2px 2px #ffffff !important;
+      transform: translateY(-3px);
+      box-shadow: 0 20px 36px -14px rgba(15, 82, 210, 0.26), inset 0 2px 0 #fff !important;
     }
-    /* Floating Glossy 3D Icon Cubes */
-    #dashboard-kpis .w-10.h-10,
-    header .w-9.h-9 {
-      background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(224,231,255,0.9) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.95);
-      box-shadow:
-        0 10px 22px -6px rgba(79, 70, 229, 0.42),
-        inset 0 2px 2px rgba(255, 255, 255, 0.95),
-        inset 0 -2px 4px rgba(79, 70, 229, 0.14);
-      transform: translateZ(18px);
-    }
-    header .w-9.h-9 {
-      background: linear-gradient(135deg, #6366f1 0%, #06b6d4 100%) !important;
-    }
-    /* Glossy Neon-Edge 3D Buttons */
+    #dashboard-kpis > div.kpi-tint-indigo { background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 55%, #ffffff 100%) !important; }
+    #dashboard-kpis > div.kpi-tint-amber  { background: linear-gradient(135deg, #dcfce7 0%, #f0fdf4 55%, #ffffff 100%) !important; }
+    #dashboard-kpis > div.kpi-tint-emerald{ background: linear-gradient(135deg, #ede9fe 0%, #f5f3ff 55%, #ffffff 100%) !important; }
+    #dashboard-kpis > div.kpi-tint-sky    { background: linear-gradient(135deg, #fef3c7 0%, #fffbeb 55%, #ffffff 100%) !important; }
+    /* Tactile 3D Buttons */
     button.bg-indigo-600 {
-      position: relative;
-      overflow: hidden;
-      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 55%, #06b6d4 100%) !important;
-      box-shadow:
-        0 4px 0 #312e81,
-        0 12px 24px -6px rgba(79, 70, 229, 0.52),
-        inset 0 2px 1px rgba(255,255,255,0.5) !important;
-      transition: transform 0.12s ease, box-shadow 0.12s ease !important;
-    }
-    button.bg-indigo-600:hover {
-      transform: translateY(-2px);
-      box-shadow:
-        0 6px 0 #312e81,
-        0 16px 28px -6px rgba(6, 182, 212, 0.46),
-        inset 0 2px 2px rgba(255,255,255,0.6) !important;
-    }
-    button.bg-indigo-600:active {
-      transform: translateY(3px) !important;
-      box-shadow: 0 1px 0 #312e81, 0 4px 10px -2px rgba(79, 70, 229, 0.4) !important;
+      background: linear-gradient(135deg, #1d68f7 0%, #0a4cd9 100%) !important;
+      box-shadow: 0 4px 14px -4px rgba(29, 104, 247, 0.55), inset 0 1px 0 rgba(255,255,255,0.35);
     }
     button.bg-emerald-600 {
-      background: linear-gradient(135deg, #10b981 0%, #059669 60%, #06b6d4 100%) !important;
-      box-shadow:
-        0 4px 0 #065f46,
-        0 12px 24px -6px rgba(16, 185, 129, 0.5),
-        inset 0 2px 1px rgba(255,255,255,0.5) !important;
-      transition: transform 0.12s ease, box-shadow 0.12s ease !important;
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%) !important;
+      box-shadow: 0 4px 14px -4px rgba(22, 163, 74, 0.5), inset 0 1px 0 rgba(255,255,255,0.35);
     }
-    button.bg-emerald-600:hover {
-      transform: translateY(-2px);
-      box-shadow:
-        0 6px 0 #065f46,
-        0 16px 28px -6px rgba(16, 185, 129, 0.55),
-        inset 0 2px 2px rgba(255,255,255,0.6) !important;
-    }
-    button.bg-emerald-600:active {
-      transform: translateY(3px) !important;
-      box-shadow: 0 1px 0 #065f46, 0 4px 10px -2px rgba(16, 185, 129, 0.35) !important;
-    }
-    /* Glossy Frosted Modals */
+    /* Crisp Modals */
+    #sub-modal > div,
+    #kpi-detail-modal > div,
     #scanner-modal > div,
     #cloud-modal > div,
     #product-modal > div,
     #imei-modal > div,
     #settings-modal > div,
-    #sub-modal > div,
-    #kpi-detail-modal > div,
     #confirm-modal > div {
-      background: linear-gradient(160deg, rgba(255,255,255,0.96) 0%, rgba(241,245,249,0.92) 100%) !important;
-      backdrop-filter: blur(26px) saturate(180%);
-      -webkit-backdrop-filter: blur(26px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.92) !important;
-      box-shadow:
-        0 38px 76px -22px rgba(30, 27, 75, 0.45),
-        0 0 32px -12px rgba(6, 182, 212, 0.3),
-        inset 0 2px 1px rgba(255,255,255,1) !important;
+      box-shadow: 0 32px 64px -20px rgba(7, 30, 84, 0.42);
     }
     /* Keep Invoice Print Sheet crisp & flat on paper */
     #invoice-print-area {
@@ -208,108 +138,160 @@
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex">
 
-  <!-- Top Header -->
-  <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-          <i data-lucide="receipt-indian-rupee" class="w-5 h-5"></i>
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" class="no-print fixed inset-0 bg-slate-900/50 z-40 hidden lg:hidden"></div>
+
+  <!-- Deep Navy 3D Left Sidebar -->
+  <aside id="app-sidebar" class="no-print fixed lg:sticky top-0 left-0 h-screen w-60 text-white flex flex-col justify-between p-4 z-50 -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0 overflow-y-auto">
+    <div class="space-y-5">
+      <!-- Brand Logo -->
+      <div class="text-center pt-1 pb-3 border-b border-white/10">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-blue-900/40 mb-2">
+          <i data-lucide="shopping-cart" class="w-6 h-6 text-white"></i>
         </div>
-        <div class="min-w-0">
-          <h1 id="header-store-name" class="text-sm sm:text-base font-bold text-slate-900 truncate">RN Smart Billing</h1>
-          <p class="text-[11px] text-slate-500 truncate" data-i18n="appSubtitle">GST Billing, Catalog &amp; IMEI Suite</p>
-        </div>
+        <div class="text-2xl font-black italic tracking-tight bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 bg-clip-text text-transparent leading-none">RN</div>
+        <div class="text-base font-extrabold text-white tracking-tight mt-0.5">Smart Billing</div>
+        <div class="text-[10px] text-blue-200/80 mt-0.5 leading-tight">Smart Business...<br>Smart Billing...</div>
       </div>
 
-      <!-- Desktop Nav -->
-      <nav class="hidden lg:flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
-        <button data-tab="dashboard" class="nav-btn px-3 py-1.5 rounded-lg text-sm transition flex items-center gap-1.5 tab-active">
-          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+      <!-- Sidebar Navigation -->
+      <nav class="space-y-1 text-sm font-medium">
+        <button data-tab="dashboard" class="nav-btn side-nav-btn w-full px-3.5 py-2.5 flex items-center gap-3 tab-active">
+          <i data-lucide="home" class="w-4 h-4 shrink-0"></i>
           <span data-i18n="navDashboard">Dashboard</span>
         </button>
-        <button data-tab="invoice" class="nav-btn px-3 py-1.5 rounded-lg text-sm transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
-          <i data-lucide="file-plus-2" class="w-4 h-4"></i>
-          <span data-i18n="navInvoice">New GST Bill</span>
+        <button data-tab="invoice" class="nav-btn side-nav-btn w-full px-3.5 py-2.5 flex items-center gap-3">
+          <i data-lucide="indian-rupee" class="w-4 h-4 shrink-0"></i>
+          <span data-i18n="navInvoice">Sales / New Bill</span>
         </button>
-        <button data-tab="products" class="nav-btn px-3 py-1.5 rounded-lg text-sm transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
-          <i data-lucide="smartphone" class="w-4 h-4"></i>
+        <button data-tab="products" class="nav-btn side-nav-btn w-full px-3.5 py-2.5 flex items-center gap-3">
+          <i data-lucide="package" class="w-4 h-4 shrink-0"></i>
           <span data-i18n="navProducts">Products</span>
         </button>
-        <button data-tab="imei" class="nav-btn px-3 py-1.5 rounded-lg text-sm transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
-          <i data-lucide="scan-barcode" class="w-4 h-4"></i>
+        <button data-tab="imei" class="nav-btn side-nav-btn w-full px-3.5 py-2.5 flex items-center gap-3">
+          <i data-lucide="scan-barcode" class="w-4 h-4 shrink-0"></i>
           <span data-i18n="navImei">IMEI Tracker</span>
         </button>
-        <button data-tab="history" class="nav-btn px-3 py-1.5 rounded-lg text-sm transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
-          <i data-lucide="history" class="w-4 h-4"></i>
+        <button data-tab="history" class="nav-btn side-nav-btn w-full px-3.5 py-2.5 flex items-center gap-3">
+          <i data-lucide="file-text" class="w-4 h-4 shrink-0"></i>
           <span data-i18n="navHistory">Invoices</span>
         </button>
+        <button id="side-scan-btn" type="button" class="side-nav-btn w-full px-3.5 py-2.5 flex items-center gap-3">
+          <i data-lucide="scan-line" class="w-4 h-4 shrink-0 text-emerald-300"></i>
+          <span data-i18n="scanBoxBtn">Scan Box</span>
+        </button>
+        <div class="pt-2 mt-2 border-t border-white/10 space-y-1">
+          <button id="side-settings-btn" type="button" class="side-nav-btn w-full px-3.5 py-2.5 flex items-center gap-3">
+            <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
+            <span>Settings</span>
+          </button>
+          <button id="side-cloud-btn" type="button" class="side-nav-btn w-full px-3.5 py-2.5 flex items-center gap-3">
+            <i data-lucide="cloud-upload" class="w-4 h-4 shrink-0"></i>
+            <span>Backup / Cloud</span>
+          </button>
+          <button id="side-plan-btn" type="button" class="side-nav-btn w-full px-3.5 py-2.5 flex items-center gap-3">
+            <i data-lucide="crown" class="w-4 h-4 shrink-0 text-amber-300"></i>
+            <span>Plans / Admin</span>
+          </button>
+        </div>
       </nav>
-
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="open-scanner-header-btn" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs sm:text-sm font-semibold hover:bg-emerald-700 transition shadow-sm" title="Scan Product Box">
-          <i data-lucide="scan-line" class="w-4 h-4"></i>
-          <span class="hidden sm:inline" data-i18n="scanBoxBtn">Scan Box</span>
-        </button>
-        <button id="lang-toggle-btn" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition" title="Switch Language">
-          हिं / EN
-        </button>
-        <button id="plan-badge-btn" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 text-[11px] font-bold text-amber-800 hover:bg-amber-100 transition shrink-0" title="Subscription Plan &amp; Upgrade">
-          <i data-lucide="crown" class="w-3.5 h-3.5"></i>
-          <span id="plan-badge-text">Trial</span>
-        </button>
-        <button id="cloud-account-btn" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition" title="Multi-Shop Account, Cloud Sync &amp; Install App">
-          <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-          <span class="hidden md:inline" id="sync-status-label">Local</span>
-          <i data-lucide="cloud" class="w-3.5 h-3.5 text-indigo-600"></i>
-        </button>
-        <button id="settings-btn" class="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition" title="Store Settings">
-          <i data-lucide="settings" class="w-4 h-4"></i>
-        </button>
-        <button id="quick-new-bill-btn" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition shadow-sm">
-          <i data-lucide="plus" class="w-4 h-4"></i>
-          <span data-i18n="newBillBtn">New Bill</span>
-        </button>
-      </div>
     </div>
 
-    <!-- Mobile/Tablet Nav Strip -->
-    <div class="lg:hidden border-t border-slate-100 bg-white overflow-x-auto">
-      <div class="flex items-center gap-1 px-3 py-1.5 min-w-max">
-        <button data-tab="dashboard" class="nav-btn px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5 tab-active">
-          <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i><span data-i18n="navDashboard">Dashboard</span>
-        </button>
-        <button data-tab="invoice" class="nav-btn px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5 text-slate-600">
-          <i data-lucide="file-plus-2" class="w-3.5 h-3.5"></i><span data-i18n="navInvoice">New GST Bill</span>
-        </button>
-        <button data-tab="products" class="nav-btn px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5 text-slate-600">
-          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i><span data-i18n="navProducts">Products</span>
-        </button>
-        <button data-tab="imei" class="nav-btn px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5 text-slate-600">
-          <i data-lucide="scan-barcode" class="w-3.5 h-3.5"></i><span data-i18n="navImei">IMEI Tracker</span>
-        </button>
-        <button data-tab="history" class="nav-btn px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5 text-slate-600">
-          <i data-lucide="history" class="w-3.5 h-3.5"></i><span data-i18n="navHistory">Invoices</span>
-        </button>
+    <!-- Bottom Grow Your Business Card -->
+    <div class="mt-6 pt-3 text-center">
+      <div class="flex items-end justify-center gap-1 h-10 mb-1.5">
+        <span class="w-2 h-3 rounded-t bg-gradient-to-t from-amber-500 to-yellow-300"></span>
+        <span class="w-2 h-5 rounded-t bg-gradient-to-t from-amber-500 to-yellow-300"></span>
+        <span class="w-2 h-7 rounded-t bg-gradient-to-t from-emerald-500 to-emerald-300"></span>
+        <span class="w-2 h-9 rounded-t bg-gradient-to-t from-emerald-500 to-emerald-300"></span>
+        <span class="w-2 h-10 rounded-t bg-gradient-to-t from-emerald-400 to-cyan-300"></span>
       </div>
+      <div class="text-xs font-extrabold text-white">Grow Your Business</div>
+      <div class="w-20 h-1 mx-auto mt-1 rounded-full bg-gradient-to-r from-amber-400 to-yellow-200"></div>
     </div>
-  </header>
+  </aside>
+
+  <!-- Right Main Wrapper -->
+  <div class="flex-1 min-w-0 flex flex-col min-h-screen">
+    <!-- Clean Bright Top Bar -->
+    <header class="no-print sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="mobile-menu-btn" type="button" class="lg:hidden p-2 rounded-xl border border-slate-200 text-blue-800 hover:bg-blue-50">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-lg font-extrabold text-blue-900 truncate leading-tight">RN Smart Billing</h1>
+            <p class="text-[11px] text-slate-500 truncate" data-i18n="appSubtitle">Billing • Inventory • Reports</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <!-- Store Pill -->
+          <button id="settings-btn" type="button" class="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200/80 text-xs font-bold text-blue-900 hover:bg-blue-100 transition max-w-[190px]">
+            <i data-lucide="store" class="w-3.5 h-3.5 text-blue-700 shrink-0"></i>
+            <span id="header-store-name" class="truncate">RN Smart Billing</span>
+          </button>
+
+          <!-- GST Ready / Plan Badge -->
+          <button id="plan-badge-btn" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full border border-emerald-500 bg-emerald-600 text-[11px] font-bold text-white hover:bg-emerald-700 transition shrink-0 shadow-xs" title="Subscription Plan &amp; Admin Panel">
+            <i data-lucide="crown" class="w-3.5 h-3.5"></i>
+            <span id="plan-badge-text">Trial</span>
+          </button>
+
+          <!-- Scan Box Button -->
+          <button id="open-scanner-header-btn" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition shadow-xs" title="Scan Product Box">
+            <i data-lucide="scan-line" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline" data-i18n="scanBoxBtn">Scan Box</span>
+          </button>
+
+          <!-- Cloud Sync Pill -->
+          <button id="cloud-account-btn" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition" title="Multi-Shop Account, Cloud Sync &amp; Install App">
+            <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span class="hidden md:inline" id="sync-status-label">Local</span>
+            <i data-lucide="cloud" class="w-3.5 h-3.5 text-blue-600"></i>
+          </button>
+
+          <button id="lang-toggle-btn" class="px-2 py-1.5 rounded-full border border-slate-200 bg-white text-[11px] font-bold text-slate-700 hover:bg-slate-50 transition" title="Switch Language">
+            हिं / EN
+          </button>
+
+          <button id="quick-new-bill-btn" class="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition shadow-xs">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span data-i18n="newBillBtn">New Bill</span>
+          </button>
+        </div>
+      </div>
+    </header>
 
   <!-- Main Content -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5">
 
     <!-- DASHBOARD TAB -->
     <section id="tab-dashboard" class="tab-panel space-y-5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div>
-          <h2 class="text-xl font-bold text-slate-900" data-i18n="dashTitle">Business Overview</h2>
-          <p class="text-sm text-slate-500" data-i18n="dashSub">Live metrics calculated from your catalog, IMEI inventory, and GST invoices.</p>
+      <div class="hero-wave-banner rounded-2xl p-5 sm:px-7 sm:py-5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="relative z-10 min-w-0">
+          <h2 class="text-2xl sm:text-3xl font-black tracking-tight leading-tight">
+            <span class="text-white">Business</span> <span class="text-amber-300">Overview</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-blue-100 mt-1" data-i18n="dashSub">Live statistics calculated from your activity</p>
         </div>
-        <button id="export-csv-dash-btn" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 transition">
-          <i data-lucide="download" class="w-3.5 h-3.5"></i>
-          <span data-i18n="exportInvoices">Export Invoices CSV</span>
-        </button>
+        <div class="relative z-10 flex items-center gap-4 shrink-0">
+          <div class="hidden md:block text-right">
+            <div class="text-sm font-extrabold italic text-amber-300 leading-tight">Smart Billing...</div>
+            <div class="text-sm font-extrabold italic text-white leading-tight">Smart Growth...</div>
+          </div>
+          <button id="export-csv-dash-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/95 text-blue-800 text-xs font-bold hover:bg-white transition shadow-sm">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span data-i18n="exportInvoices">Export CSV</span>
+          </button>
+        </div>
+        <!-- Decorative Glossy Wave -->
+        <svg class="pointer-events-none absolute right-0 bottom-0 h-full w-2/3 opacity-20" viewBox="0 0 400 120" preserveAspectRatio="none">
+          <path d="M0,120 C120,40 240,110 400,20 L400,120 Z" fill="#ffffff"/>
+        </svg>
       </div>
 
       <!-- Shop Payment Warning Banner (Shown when Admin sends Warning) -->
@@ -667,6 +649,7 @@
       </div>
     </section>
   </main>
+  </div>
 
   <!-- Product Modal -->
   <div id="product-modal" class="no-print fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
@@ -854,7 +837,7 @@
   </div>
 
   <!-- Confirmation Modal (replaces confirm()) -->
-  <div id="confirm-modal" class="no-print fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+  <div id="confirm-modal" class="no-print fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-[70] hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full shadow-xl border border-slate-200 p-5 space-y-4">
       <div class="space-y-1">
         <h3 id="confirm-title" class="text-base font-bold text-slate-900">Confirm Action</h3>
@@ -1310,7 +1293,7 @@
   </div>
 
   <!-- Toast Container -->
-  <div id="toast-container" class="no-print fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+  <div id="toast-container" class="no-print fixed bottom-4 right-4 z-[80] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
   <script>
     // ---------- CONSTANTS ----------
@@ -1753,7 +1736,7 @@
       };
 
       document.getElementById('dashboard-kpis').innerHTML = kpis.map(k => `
-        <div data-kpi-key="${k.key}" role="button" tabindex="0" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-start justify-between gap-3 cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        <div data-kpi-key="${k.key}" role="button" tabindex="0" class="kpi-tint-${k.color} rounded-2xl border border-slate-200 p-4 shadow-sm flex items-start justify-between gap-3 cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-blue-500">
           <div class="min-w-0">
             <p class="text-xs font-medium text-slate-500">${esc(k.label)}</p>
             <p class="text-2xl font-bold text-slate-900 mt-1 truncate">${esc(k.value)}</p>
@@ -2082,7 +2065,7 @@
             {
               label: 'Taxable Value (₹)',
               data: recentInvs.map(i => Number(i.taxable) || 0),
-              backgroundColor: '#4f46e5',
+              backgroundColor: '#0066ff',
               borderRadius: 6
             },
             {
@@ -2118,7 +2101,7 @@
           labels: ['In Stock', 'Sold', 'Warranty'],
           datasets: [{
             data: [counts['In Stock'], counts['Sold'], counts['Warranty']],
-            backgroundColor: ['#0ea5e9', '#10b981', '#f59e0b'],
+            backgroundColor: ['#007bff', '#ff8c00', '#22c55e'],
             borderWidth: 0
           }]
         },
@@ -3478,6 +3461,19 @@
       applyLanguage();
       resetInvoiceForm();
       renderDashboard();
+
+      // Mobile sidebar drawer & sidebar shortcut buttons
+      const sidebarEl = document.getElementById('app-sidebar');
+      const sideBackdrop = document.getElementById('sidebar-backdrop');
+      const openSidebar = () => { sidebarEl.classList.remove('-translate-x-full'); sideBackdrop.classList.remove('hidden'); };
+      const closeSidebar = () => { sidebarEl.classList.add('-translate-x-full'); sideBackdrop.classList.add('hidden'); };
+      const mmb = document.getElementById('mobile-menu-btn'); if (mmb) mmb.addEventListener('click', openSidebar);
+      if (sideBackdrop) sideBackdrop.addEventListener('click', closeSidebar);
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', closeSidebar));
+      const ssb = document.getElementById('side-scan-btn'); if (ssb) ssb.addEventListener('click', () => { closeSidebar(); openScannerModal(); });
+      const sset = document.getElementById('side-settings-btn'); if (sset) sset.addEventListener('click', () => { closeSidebar(); document.getElementById('settings-btn').click(); });
+      const scl = document.getElementById('side-cloud-btn'); if (scl) scl.addEventListener('click', () => { closeSidebar(); document.getElementById('cloud-account-btn').click(); });
+      const spl = document.getElementById('side-plan-btn'); if (spl) spl.addEventListener('click', () => { closeSidebar(); document.getElementById('plan-badge-btn').click(); });
 
       // Subscription & Admin Modal events
       updatePlanBadge();
