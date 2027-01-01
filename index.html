@@ -164,6 +164,7 @@
     #product-modal > div,
     #imei-modal > div,
     #settings-modal > div,
+    #kpi-detail-modal > div,
     #confirm-modal > div {
       background: linear-gradient(160deg, rgba(255,255,255,0.96) 0%, rgba(241,245,249,0.92) 100%) !important;
       backdrop-filter: blur(26px) saturate(180%);
@@ -1116,6 +1117,28 @@
     </div>
   </div>
 
+  <!-- KPI Drill-Down Detail Modal -->
+  <div id="kpi-detail-modal" class="no-print fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[88vh] shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/90">
+        <div class="min-w-0">
+          <h3 id="kpi-modal-title" class="text-sm sm:text-base font-bold text-slate-900 truncate">Details</h3>
+          <p id="kpi-modal-sub" class="text-[11px] text-slate-500 truncate"></p>
+        </div>
+        <button data-close="kpi-detail-modal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-200 hover:text-slate-700 shrink-0">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="kpi-modal-summary" class="px-5 py-3 bg-indigo-50/40 border-b border-slate-100 grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+      <div id="kpi-modal-filters" class="hidden px-5 pt-3 flex flex-wrap gap-1.5"></div>
+      <div id="kpi-modal-body" class="flex-1 overflow-y-auto p-4 sm:p-5"></div>
+      <div class="px-5 py-3 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2">
+        <button type="button" id="kpi-modal-goto-btn" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800"></button>
+        <button type="button" data-close="kpi-detail-modal" class="px-4 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50">Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toast-container" class="no-print fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
@@ -1433,10 +1456,10 @@
       const inStockImei = state.imeis.filter(i => i.status === 'In Stock').length;
 
       const kpis = [
-        { label: 'Total Sales (Incl. GST)', value: fmtINR(totalSales), sub: `${state.invoices.length} invoices issued`, icon: 'indian-rupee', color: 'indigo' },
-        { label: 'Pending Payments', value: fmtINR(pendingAmt), sub: `${state.invoices.filter(i => i.status === 'Pending').length} unpaid bill(s)`, icon: 'clock', color: 'amber' },
-        { label: 'Catalog Stock Units', value: totalStock, sub: `${state.products.length} active SKUs`, icon: 'package', color: 'emerald' },
-        { label: 'IMEIs In Stock', value: inStockImei, sub: `${state.imeis.length} total tracked`, icon: 'scan-barcode', color: 'sky' }
+        { key: 'sales', label: 'Total Sales (Incl. GST)', value: fmtINR(totalSales), sub: `${state.invoices.length} invoices issued`, icon: 'indian-rupee', color: 'indigo' },
+        { key: 'pending', label: 'Pending Payments', value: fmtINR(pendingAmt), sub: `${state.invoices.filter(i => i.status === 'Pending').length} unpaid bill(s)`, icon: 'clock', color: 'amber' },
+        { key: 'stock', label: 'Catalog Stock Units', value: totalStock, sub: `${state.products.length} active SKUs`, icon: 'package', color: 'emerald' },
+        { key: 'imei', label: 'IMEIs In Stock', value: inStockImei, sub: `${state.imeis.length} total tracked`, icon: 'scan-barcode', color: 'sky' }
       ];
 
       const colorMap = {
@@ -1447,17 +1470,24 @@
       };
 
       document.getElementById('dashboard-kpis').innerHTML = kpis.map(k => `
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-start justify-between gap-3">
+        <div data-kpi-key="${k.key}" role="button" tabindex="0" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-start justify-between gap-3 cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-indigo-500">
           <div class="min-w-0">
             <p class="text-xs font-medium text-slate-500">${esc(k.label)}</p>
             <p class="text-2xl font-bold text-slate-900 mt-1 truncate">${esc(k.value)}</p>
             <p class="text-[11px] text-slate-500 mt-1">${esc(k.sub)}</p>
+            <p class="text-[10px] font-semibold text-indigo-600 mt-1.5 flex items-center gap-0.5">View details <i data-lucide="chevron-right" class="w-3 h-3"></i></p>
           </div>
           <div class="w-10 h-10 rounded-xl ${colorMap[k.color]} flex items-center justify-center shrink-0">
             <i data-lucide="${k.icon}" class="w-5 h-5"></i>
           </div>
         </div>
       `).join('');
+
+      document.querySelectorAll('#dashboard-kpis [data-kpi-key]').forEach(card => {
+        const openFn = () => openKpiDetail(card.getAttribute('data-kpi-key'));
+        card.addEventListener('click', openFn);
+        card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFn(); } });
+      });
 
       // Recent Invoices
       const recent = [...state.invoices].slice(-5).reverse();
@@ -1506,6 +1536,254 @@
 
       // Charts
       renderCharts();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openKpiDetail(key, imeiFilter = 'In Stock') {
+      const titleEl = document.getElementById('kpi-modal-title');
+      const subEl = document.getElementById('kpi-modal-sub');
+      const sumEl = document.getElementById('kpi-modal-summary');
+      const filtEl = document.getElementById('kpi-modal-filters');
+      const bodyEl = document.getElementById('kpi-modal-body');
+      const gotoBtn = document.getElementById('kpi-modal-goto-btn');
+      filtEl.classList.add('hidden');
+      filtEl.innerHTML = '';
+
+      const sumCard = (lbl, val, cls = 'text-slate-900') => `
+        <div class="bg-white rounded-xl border border-slate-200/80 px-3 py-2">
+          <div class="text-[10px] font-medium text-slate-500">${esc(lbl)}</div>
+          <div class="text-sm font-bold ${cls} mt-0.5">${esc(val)}</div>
+        </div>`;
+
+      if (key === 'sales') {
+        const allInvs = [...state.invoices].reverse();
+        const paidTot = allInvs.filter(i => i.status === 'Paid').reduce((a, b) => a + (Number(b.grandTotal) || 0), 0);
+        const pendTot = allInvs.filter(i => i.status === 'Pending').reduce((a, b) => a + (Number(b.grandTotal) || 0), 0);
+        const gstTot = allInvs.reduce((a, b) => a + (Number(b.taxTotal) || 0), 0);
+        titleEl.textContent = 'Total Sales Breakdown';
+        subEl.textContent = 'All saved GST invoices with customer, amount & payment status';
+        sumEl.innerHTML =
+          sumCard('Total Invoices', allInvs.length) +
+          sumCard('Paid Sales', fmtINR(paidTot), 'text-emerald-700') +
+          sumCard('Pending Sales', fmtINR(pendTot), 'text-amber-700') +
+          sumCard('Total GST', fmtINR(gstTot), 'text-indigo-700');
+        bodyEl.innerHTML = allInvs.length ? `
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500">
+                  <th class="py-2 pr-2 font-semibold">Invoice #</th>
+                  <th class="py-2 pr-2 font-semibold">Customer</th>
+                  <th class="py-2 pr-2 font-semibold">Date / Mode</th>
+                  <th class="py-2 pr-2 font-semibold text-right">Amount</th>
+                  <th class="py-2 pl-2 font-semibold text-right">Status &amp; Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${allInvs.map(inv => `
+                  <tr class="hover:bg-slate-50/70">
+                    <td class="py-2.5 pr-2 font-mono font-semibold text-indigo-700 whitespace-nowrap">${esc(inv.number)}</td>
+                    <td class="py-2.5 pr-2">
+                      <div class="font-semibold text-slate-900">${esc(inv.customer.name)}</div>
+                      ${inv.customer.phone ? `<div class="text-[11px] text-slate-500">${esc(inv.customer.phone)}</div>` : ''}
+                    </td>
+                    <td class="py-2.5 pr-2 text-slate-600 whitespace-nowrap">${esc(inv.date)}<div class="text-[10px] text-slate-400">${esc(inv.payMode || '')}</div></td>
+                    <td class="py-2.5 pr-2 text-right font-bold text-slate-900 whitespace-nowrap">${fmtINR(inv.grandTotal)}</td>
+                    <td class="py-2.5 pl-2 text-right whitespace-nowrap">
+                      <button type="button" data-kpi-toggle="${inv.id}" class="px-2 py-0.5 rounded-full text-[11px] font-semibold mr-1 ${inv.status === 'Paid' ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-amber-50 text-amber-700 hover:bg-amber-100'}">${esc(inv.status)}</button>
+                      <button type="button" data-kpi-view="${inv.id}" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-[11px] font-medium">Print</button>
+                    </td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>` : `<p class="text-center text-slate-400 py-8 text-sm">No invoices found yet.</p>`;
+        gotoBtn.textContent = 'Open Full Invoices Tab →';
+        gotoBtn.onclick = () => { closeModal('kpi-detail-modal'); switchTab('history'); };
+      }
+
+      if (key === 'pending') {
+        const pend = [...state.invoices].filter(i => i.status === 'Pending').reverse();
+        const pendTot = pend.reduce((a, b) => a + (Number(b.grandTotal) || 0), 0);
+        const todayMs = Date.now();
+        titleEl.textContent = 'Pending Payments (Baaki Bills)';
+        subEl.textContent = 'Customers whose payment is still pending — tap Mark Paid when received';
+        sumEl.innerHTML =
+          sumCard('Pending Bills', pend.length, 'text-amber-700') +
+          sumCard('Total Pending', fmtINR(pendTot), 'text-rose-600') +
+          sumCard('Paid Bills', state.invoices.filter(i => i.status === 'Paid').length, 'text-emerald-700') +
+          sumCard('Total Invoices', state.invoices.length);
+        bodyEl.innerHTML = pend.length ? `
+          <div class="space-y-2.5">
+            ${pend.map(inv => {
+              const days = Math.max(0, Math.floor((todayMs - new Date(inv.date).getTime()) / 86400000));
+              return `
+                <div class="p-3 rounded-xl border border-amber-200/80 bg-amber-50/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="font-bold text-slate-900 text-sm">${esc(inv.customer.name)}</span>
+                      <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-white border border-amber-200 text-indigo-700">${esc(inv.number)}</span>
+                      <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">${isNaN(days) ? '' : days + ' day(s) ago'}</span>
+                    </div>
+                    <div class="text-xs text-slate-600 mt-1">
+                      ${inv.customer.phone ? `📞 ${esc(inv.customer.phone)} · ` : ''}Date: ${esc(inv.date)} · Mode: ${esc(inv.payMode || 'Credit')}
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="text-base font-extrabold text-rose-700">${fmtINR(inv.grandTotal)}</span>
+                    <button type="button" data-kpi-mark-paid="${inv.id}" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">Mark Paid</button>
+                    <button type="button" data-kpi-view="${inv.id}" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50">Print</button>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>` : `<div class="text-center py-10 space-y-1"><div class="text-emerald-600 font-bold text-sm">All payments are cleared!</div><div class="text-xs text-slate-500">No pending or unpaid invoices right now.</div></div>`;
+        gotoBtn.textContent = 'Open Full Invoices Tab →';
+        gotoBtn.onclick = () => { closeModal('kpi-detail-modal'); switchTab('history'); };
+      }
+
+      if (key === 'stock') {
+        const prods = [...state.products].sort((a, b) => (Number(a.stock) || 0) - (Number(b.stock) || 0));
+        const totalUnits = prods.reduce((a, p) => a + (Number(p.stock) || 0), 0);
+        const lowCount = prods.filter(p => Number(p.stock) <= 3).length;
+        const costVal = prods.reduce((a, p) => a + (Number(p.cost) || 0) * (Number(p.stock) || 0), 0);
+        const sellVal = prods.reduce((a, p) => a + (Number(p.price) || 0) * (Number(p.stock) || 0), 0);
+        titleEl.textContent = 'Catalog Stock Units Breakdown';
+        subEl.textContent = 'Complete product-wise stock quantity and inventory value';
+        sumEl.innerHTML =
+          sumCard('Total Units', totalUnits, 'text-emerald-700') +
+          sumCard('Active SKUs', prods.length) +
+          sumCard('Low Stock (≤3)', lowCount, lowCount ? 'text-amber-700' : 'text-emerald-700') +
+          sumCard('Stock Value (MRP)', fmtINR(sellVal), 'text-indigo-700');
+        bodyEl.innerHTML = prods.length ? `
+          <div class="text-[11px] text-slate-500 mb-2">Estimated Purchase Cost Value: <strong class="text-slate-700">${fmtINR(costVal)}</strong></div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500">
+                  <th class="py-2 pr-2 font-semibold">Product</th>
+                  <th class="py-2 pr-2 font-semibold">Category / HSN</th>
+                  <th class="py-2 pr-2 font-semibold text-right">Sell Price</th>
+                  <th class="py-2 pr-2 font-semibold text-center">Stock Qty</th>
+                  <th class="py-2 pl-2 font-semibold text-right">Stock Value</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${prods.map(p => `
+                  <tr class="hover:bg-slate-50/70">
+                    <td class="py-2.5 pr-2">
+                      <div class="font-semibold text-slate-900">${esc(p.name)}</div>
+                      <div class="text-[11px] text-slate-500">${esc(p.brand)}</div>
+                    </td>
+                    <td class="py-2.5 pr-2 text-slate-600">${esc(p.category)}<div class="font-mono text-[10px] text-slate-400">HSN ${esc(p.hsn)}</div></td>
+                    <td class="py-2.5 pr-2 text-right font-medium text-slate-800 whitespace-nowrap">${fmtINR(p.price)}</td>
+                    <td class="py-2.5 pr-2 text-center">
+                      <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${Number(p.stock) <= 3 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-50 text-emerald-700'}">${p.stock} units</span>
+                    </td>
+                    <td class="py-2.5 pl-2 text-right font-semibold text-slate-900 whitespace-nowrap">${fmtINR((Number(p.price) || 0) * (Number(p.stock) || 0))}</td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>` : `<p class="text-center text-slate-400 py-8 text-sm">No products in catalog yet.</p>`;
+        gotoBtn.textContent = 'Manage Products Catalog →';
+        gotoBtn.onclick = () => { closeModal('kpi-detail-modal'); switchTab('products'); };
+      }
+
+      if (key === 'imei') {
+        const counts = {
+          'In Stock': state.imeis.filter(i => i.status === 'In Stock').length,
+          'Sold': state.imeis.filter(i => i.status === 'Sold').length,
+          'Warranty': state.imeis.filter(i => i.status === 'Warranty').length
+        };
+        const list = imeiFilter === 'All' ? state.imeis : state.imeis.filter(i => i.status === imeiFilter);
+        titleEl.textContent = 'IMEI Inventory Details';
+        subEl.textContent = 'Filter tracked handsets by In Stock, Sold, or Warranty status';
+        sumEl.innerHTML =
+          sumCard('In Stock', counts['In Stock'], 'text-sky-700') +
+          sumCard('Sold', counts['Sold'], 'text-emerald-700') +
+          sumCard('Warranty', counts['Warranty'], 'text-amber-700') +
+          sumCard('Total Tracked', state.imeis.length);
+
+        filtEl.classList.remove('hidden');
+        filtEl.innerHTML = ['In Stock', 'Sold', 'Warranty', 'All'].map(st => `
+          <button type="button" data-imei-pill="${st}" class="px-3 py-1 rounded-full text-xs font-semibold transition ${imeiFilter === st ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${st} (${st === 'All' ? state.imeis.length : counts[st]})</button>
+        `).join('');
+
+        const badge = s => s === 'In Stock' ? 'bg-sky-50 text-sky-700' : s === 'Sold' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700';
+        bodyEl.innerHTML = list.length ? `
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500">
+                  <th class="py-2 pr-2 font-semibold">IMEI 1 / 2</th>
+                  <th class="py-2 pr-2 font-semibold">Model &amp; Variant</th>
+                  <th class="py-2 pr-2 font-semibold">Status</th>
+                  <th class="py-2 pl-2 font-semibold">Customer / Warranty</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${list.map(it => {
+                  const prod = state.products.find(p => p.id === it.productId);
+                  return `
+                    <tr class="hover:bg-slate-50/70">
+                      <td class="py-2.5 pr-2 font-mono whitespace-nowrap">
+                        <div class="font-semibold text-slate-900">${esc(it.imei1)}</div>
+                        ${it.imei2 ? `<div class="text-[10px] text-slate-400">${esc(it.imei2)}</div>` : ''}
+                      </td>
+                      <td class="py-2.5 pr-2">
+                        <div class="font-semibold text-slate-800">${esc(prod ? prod.name : 'Unknown')}</div>
+                        <div class="text-[11px] text-slate-500">${esc(it.variant || 'Standard')}</div>
+                      </td>
+                      <td class="py-2.5 pr-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${badge(it.status)}">${esc(it.status)}</span></td>
+                      <td class="py-2.5 pl-2 text-slate-600">
+                        <div>${esc(it.customer || '—')} ${it.invoiceNo ? `<span class="font-mono text-indigo-600">(${esc(it.invoiceNo)})</span>` : ''}</div>
+                        <div class="text-[10px] text-slate-400">Warranty: ${esc(it.warranty || '—')}</div>
+                      </td>
+                    </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>` : `<p class="text-center text-slate-400 py-8 text-sm">No IMEIs found for "${esc(imeiFilter)}".</p>`;
+        gotoBtn.textContent = 'Open Full IMEI Tracker →';
+        gotoBtn.onclick = () => { closeModal('kpi-detail-modal'); switchTab('imei'); };
+
+        filtEl.querySelectorAll('[data-imei-pill]').forEach(btn => {
+          btn.addEventListener('click', () => openKpiDetail('imei', btn.getAttribute('data-imei-pill')));
+        });
+      }
+
+      // Wire action buttons inside modal
+      bodyEl.querySelectorAll('[data-kpi-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const inv = state.invoices.find(x => x.id === btn.getAttribute('data-kpi-toggle'));
+          if (inv) {
+            inv.status = inv.status === 'Paid' ? 'Pending' : 'Paid';
+            saveState(); renderDashboard(); openKpiDetail(key);
+            showToast(`Marked ${inv.number} as ${inv.status}`);
+          }
+        });
+      });
+      bodyEl.querySelectorAll('[data-kpi-mark-paid]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const inv = state.invoices.find(x => x.id === btn.getAttribute('data-kpi-mark-paid'));
+          if (inv) {
+            inv.status = 'Paid';
+            saveState(); renderDashboard(); openKpiDetail('pending');
+            showToast(`${inv.number} marked as Paid!`);
+          }
+        });
+      });
+      bodyEl.querySelectorAll('[data-kpi-view]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const inv = state.invoices.find(x => x.id === btn.getAttribute('data-kpi-view'));
+          if (inv) {
+            closeModal('kpi-detail-modal');
+            switchTab('invoice');
+            renderInvoicePreview(inv);
+          }
+        });
+      });
+
+      const modal = document.getElementById('kpi-detail-modal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
       if (window.lucide) lucide.createIcons();
     }
 
