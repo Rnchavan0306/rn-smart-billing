@@ -1125,6 +1125,14 @@
     const SHOPS_REGISTRY_KEY = 'rn_billing_shops_registry_v1';
     const ACTIVE_SHOP_KEY = 'rn_billing_active_shop_v1';
     const FB_CONFIG_KEY = 'rn_billing_firebase_cfg_v1';
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDs_WYOzNbR9Nq43epDXU0s7fqUo-vEyv0",
+      authDomain: "rn-smart-billing.firebaseapp.com",
+      projectId: "rn-smart-billing",
+      storageBucket: "rn-smart-billing.firebasestorage.app",
+      messagingSenderId: "442262359858",
+      appId: "1:442262359858:web:243c78fc5ae2f59812912b"
+    };
 
     let activeShopId = 'default';
     try { activeShopId = localStorage.getItem(ACTIVE_SHOP_KEY) || 'default'; } catch (e) {}
@@ -2524,6 +2532,15 @@
             badge.className = 'text-[11px] font-semibold text-emerald-700';
             outBtn.classList.remove('hidden');
             updateSyncBadge('Cloud', 'bg-emerald-500');
+            // Auto-pull latest shop data from Firestore when signing in
+            fbDb.collection('shops').doc(user.uid).get().then(doc => {
+              if (doc.exists && doc.data() && doc.data().state) {
+                state = doc.data().state;
+                try { localStorage.setItem(getShopStorageKey(activeShopId), JSON.stringify(state)); } catch (e) {}
+                applyLanguage(); resetInvoiceForm(); renderDashboard(); renderProducts(); renderIMEIs(); renderHistory();
+                showToast('Synced your shop data from Cloud!');
+              }
+            }).catch(() => {});
           } else {
             badge.textContent = 'Not signed in';
             badge.className = 'text-[11px] font-medium text-slate-500';
@@ -2654,6 +2671,18 @@
         deferredInstallPrompt = null;
         document.getElementById('pwa-install-btn').classList.add('hidden');
       });
+
+      // Auto-connect built-in Firebase project on load
+      try {
+        const savedFbCfg = localStorage.getItem(FB_CONFIG_KEY);
+        const cfgToUse = savedFbCfg ? JSON.parse(savedFbCfg) : DEFAULT_FIREBASE_CONFIG;
+        if (cfgToUse && cfgToUse.projectId) {
+          document.getElementById('fb-config-input').value = JSON.stringify(cfgToUse, null, 2);
+          initFirebaseFromConfig(cfgToUse);
+        }
+      } catch (e) {
+        initFirebaseFromConfig(DEFAULT_FIREBASE_CONFIG);
+      }
 
       // Box Scanner events
       document.getElementById('open-scanner-header-btn').addEventListener('click', openScannerModal);
