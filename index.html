@@ -1221,7 +1221,7 @@
             <div class="rounded-2xl border-2 border-slate-200 bg-white p-4 space-y-2.5 flex flex-col justify-between">
               <div>
                 <div class="text-xs font-bold uppercase tracking-wide text-slate-500">Monthly Plan</div>
-                <div class="text-2xl font-extrabold text-slate-900 mt-1">₹299 <span class="text-xs font-medium text-slate-500">/ month</span></div>
+                <div class="text-2xl font-extrabold text-slate-900 mt-1">₹499 <span class="text-xs font-medium text-slate-500">/ month</span></div>
                 <ul class="text-xs text-slate-600 mt-2.5 space-y-1">
                   <li>✓ Unlimited GST Bills &amp; Print/PDF</li>
                   <li>✓ Mobile Box Scanner (Camera + OCR)</li>
@@ -1229,22 +1229,22 @@
                   <li>✓ Cloud Backup &amp; Multi-Device Sync</li>
                 </ul>
               </div>
-              <button type="button" data-select-plan="monthly" class="w-full py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition">Select Monthly (₹299)</button>
+              <button type="button" data-select-plan="monthly" class="w-full py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition">Select Monthly (₹499)</button>
             </div>
 
             <div class="rounded-2xl border-2 border-emerald-400 bg-emerald-50/40 p-4 space-y-2.5 flex flex-col justify-between relative">
-              <span class="absolute -top-2.5 right-3 px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold">SAVE 30%</span>
+              <span class="absolute -top-2.5 right-3 px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold">SAVE 33%</span>
               <div>
                 <div class="text-xs font-bold uppercase tracking-wide text-emerald-700">Yearly Plan</div>
-                <div class="text-2xl font-extrabold text-slate-900 mt-1">₹2,499 <span class="text-xs font-medium text-slate-500">/ year</span></div>
+                <div class="text-2xl font-extrabold text-slate-900 mt-1">₹3,999 <span class="text-xs font-medium text-slate-500">/ year</span></div>
                 <ul class="text-xs text-slate-600 mt-2.5 space-y-1">
                   <li>✓ Everything in Monthly Plan</li>
-                  <li>✓ Only ~₹208/month effective</li>
+                  <li>✓ Only ~₹333/month effective</li>
                   <li>✓ Priority WhatsApp Support</li>
                   <li>✓ Free Future Updates</li>
                 </ul>
               </div>
-              <button type="button" data-select-plan="yearly" class="w-full py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">Select Yearly (₹2,499)</button>
+              <button type="button" data-select-plan="yearly" class="w-full py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">Select Yearly (₹3,999)</button>
             </div>
           </div>
 
@@ -1253,7 +1253,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               <div class="bg-white rounded-lg border border-slate-200 p-2.5">
                 <div class="text-[10px] text-slate-500">Selected Plan</div>
-                <div id="sub-selected-label" class="font-bold text-indigo-700">Yearly — ₹2,499</div>
+                <div id="sub-selected-label" class="font-bold text-indigo-700">Yearly — ₹3,999</div>
               </div>
               <div class="bg-white rounded-lg border border-slate-200 p-2.5">
                 <div class="text-[10px] text-slate-500">Admin UPI ID</div>
@@ -3140,8 +3140,8 @@
     const ADMIN_EMAIL = 'mr.rnchavan0306@gmail.com';
     const SUB_PLANS = {
       trial: { label: '7-Day Free Trial', price: 0, days: 7 },
-      monthly: { label: 'Monthly', price: 299, days: 30 },
-      yearly: { label: 'Yearly', price: 2499, days: 365 }
+      monthly: { label: 'Monthly', price: 499, days: 30 },
+      yearly: { label: 'Yearly', price: 3999, days: 365 }
     };
     const ADMIN_CFG_KEY = 'rn_billing_admin_pay_v1';
     let selectedPlanKey = 'yearly';
@@ -3310,7 +3310,7 @@
       const totalSalesAll = adminShopsCache.reduce((a, x) => a + x.totalSales, 0);
       const estSubRev = adminShopsCache.reduce((a, x) => {
         if (x.statusCat !== 'active') return a;
-        return a + (x.sub.plan === 'yearly' ? 2499 : 299);
+        return a + (x.sub.plan === 'yearly' ? 3999 : 499);
       }, 0);
 
       if (dashSummary) {
