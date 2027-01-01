@@ -1360,8 +1360,17 @@
         </button>
       </form>
 
-      <div class="pt-2 border-t border-slate-100 text-center text-[11px] text-slate-500">
-        Need a Shop ID? Contact <strong class="text-blue-800">RN Smart Billing</strong> Admin.
+      <div class="pt-3 border-t border-slate-100 text-center space-y-2.5">
+        <p class="text-[11px] text-slate-500">Need a new Shop ID &amp; Password? Contact Admin:</p>
+        <div class="flex items-center justify-center gap-2">
+          <a href="https://wa.me/919021775163?text=Hello!%20I%20want%20a%20Shop%20Login%20ID%20and%20Password%20for%20RN%20Smart%20Billing." target="_blank" rel="noopener" class="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+            <i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp Admin
+          </a>
+          <a href="tel:+919021775163" class="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-bold transition">
+            <i data-lucide="phone" class="w-3.5 h-3.5"></i> Call
+          </a>
+        </div>
+        <div class="text-[11px] font-mono font-semibold text-slate-600">+91 90217 75163</div>
       </div>
     </div>
   </div>
@@ -3210,7 +3219,7 @@
         const r = localStorage.getItem(ADMIN_CFG_KEY);
         if (r) return JSON.parse(r);
       } catch (e) {}
-      return { upiId: 'yourname@ybl', whatsapp: '' };
+      return { upiId: 'yourname@ybl', whatsapp: '919021775163' };
     }
 
     function ensureSubscriptionObj() {
