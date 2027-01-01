@@ -312,6 +312,18 @@
         </button>
       </div>
 
+      <!-- Shop Payment Warning Banner (Shown when Admin sends Warning) -->
+      <div id="shop-warning-banner" class="hidden rounded-2xl border-2 border-rose-300 bg-rose-50 text-rose-900 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-2.5">
+          <i data-lucide="triangle-alert" class="w-5 h-5 text-rose-600 shrink-0 mt-0.5"></i>
+          <div>
+            <div class="text-sm font-bold text-rose-800">Payment Warning Notice</div>
+            <p id="shop-warning-text" class="text-xs text-rose-700 mt-0.5">Your subscription payment is pending. Please renew now to prevent account lock or deletion.</p>
+          </div>
+        </div>
+        <button type="button" id="shop-warning-upgrade-btn" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 shrink-0">Pay &amp; Renew Now</button>
+      </div>
+
       <!-- Master Admin Multi-Shop Overview Banner (Visible ONLY to Admin email) -->
       <div id="admin-dash-banner" class="hidden rounded-2xl border border-indigo-200 bg-gradient-to-r from-indigo-600 via-indigo-700 to-cyan-600 text-white p-4 shadow-lg">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -831,7 +843,7 @@
           <textarea id="set-terms" rows="2" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
         </div>
         <div class="pt-2 flex items-center justify-between gap-2">
-          <button type="button" id="reset-demo-data-btn" class="text-xs font-medium text-rose-600 hover:underline">Reset Sample Data</button>
+          <button type="button" id="reset-demo-data-btn" class="hidden text-xs font-medium text-rose-600 hover:underline">Reset Sample Data</button>
           <div class="flex gap-2">
             <button type="button" data-close="settings-modal" class="px-4 py-2 rounded-lg border border-slate-200 text-sm text-slate-700 hover:bg-slate-50">Cancel</button>
             <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700">Save Settings</button>
@@ -3177,12 +3189,24 @@
         btn.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-indigo-300 bg-indigo-50 text-[11px] font-bold text-indigo-800 hover:bg-indigo-100 transition shrink-0';
         const tabBtn = document.getElementById('sub-admin-tab-btn');
         if (tabBtn) tabBtn.classList.remove('hidden');
+        const wb = document.getElementById('shop-warning-banner');
+        if (wb) wb.classList.add('hidden');
         return;
       }
       const tabBtn = document.getElementById('sub-admin-tab-btn');
       if (tabBtn) tabBtn.classList.add('hidden');
       const sub = ensureSubscriptionObj();
       const days = getSubDaysLeft();
+      const warnBanner = document.getElementById('shop-warning-banner');
+      const warnText = document.getElementById('shop-warning-text');
+      if (warnBanner) {
+        if (sub.warning && !isAdminUser()) {
+          warnBanner.classList.remove('hidden');
+          if (warnText) warnText.textContent = sub.warning;
+        } else {
+          warnBanner.classList.add('hidden');
+        }
+      }
       if (sub.status === 'suspended' || days <= 0) {
         txt.textContent = 'Expired';
         btn.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-rose-300 bg-rose-50 text-[11px] font-bold text-rose-700 hover:bg-rose-100 transition shrink-0';
@@ -3332,6 +3356,7 @@
                 <span class="font-bold text-slate-900 text-sm truncate">${esc(x.name)}</span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeCls(x.statusCat)}">${esc((x.sub.plan || 'trial').toUpperCase())}</span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700">${esc((BUSINESS_TYPES[x.bizType] || BUSINESS_TYPES.mobile).short)}</span>
+                ${x.sub && x.sub.warning ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-100 text-orange-800">⚠ WARNED</span>' : ''}
               </div>
               <div class="text-[11px] text-slate-500 mt-0.5 truncate">${esc(x.email)}${x.phone ? ` · 📞 ${esc(x.phone)}` : ''}${x.state ? ` · ${esc(x.state)}` : ''}</div>
             </div>
@@ -3339,7 +3364,9 @@
               <button type="button" data-act-uid="${x.uid}" data-act-plan="trial" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-800 text-[10px] font-semibold hover:bg-amber-200">+7d</button>
               <button type="button" data-act-uid="${x.uid}" data-act-plan="monthly" class="px-2 py-1 rounded-lg bg-indigo-600 text-white text-[10px] font-semibold hover:bg-indigo-700">+30d</button>
               <button type="button" data-act-uid="${x.uid}" data-act-plan="yearly" class="px-2 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-semibold hover:bg-emerald-700">+1 Yr</button>
+              <button type="button" data-act-uid="${x.uid}" data-act-plan="warn" class="px-2 py-1 rounded-lg bg-orange-100 text-orange-800 text-[10px] font-semibold hover:bg-orange-200" title="Send payment warning">⚠ Warn</button>
               <button type="button" data-act-uid="${x.uid}" data-act-plan="suspend" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 text-[10px] font-semibold hover:bg-rose-200">Lock</button>
+              <button type="button" data-del-shop-uid="${x.uid}" data-del-shop-name="${esc(x.name)}" class="px-2 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-semibold hover:bg-rose-700" title="Delete shop data">Delete</button>
             </div>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 pt-2 border-t border-slate-100 text-[11px]">
@@ -3357,14 +3384,21 @@
           const act = btn.getAttribute('data-act-plan');
           const exp = new Date();
           let subObj;
-          if (act === 'suspend') {
-            subObj = { status: 'suspended', plan: 'suspended', expiresAt: new Date(Date.now() - 86400000).toISOString() };
+          if (act === 'warn') {
+            const targetShop = adminShopsCache.find(sh => sh.uid === uid);
+            const oldSub = (targetShop && targetShop.sub) ? targetShop.sub : {};
+            subObj = Object.assign({}, oldSub, {
+              warning: 'Payment overdue! Please complete your subscription payment immediately to avoid account lock or deletion.',
+              warningAt: new Date().toISOString()
+            });
+          } else if (act === 'suspend') {
+            subObj = { status: 'suspended', plan: 'suspended', expiresAt: new Date(Date.now() - 86400000).toISOString(), warning: 'Account locked due to unpaid subscription. Pay & contact admin to reactivate.' };
           } else if (act === 'trial') {
             exp.setDate(exp.getDate() + 7);
-            subObj = { status: 'trial', plan: 'trial', startedAt: new Date().toISOString(), expiresAt: exp.toISOString() };
+            subObj = { status: 'trial', plan: 'trial', startedAt: new Date().toISOString(), expiresAt: exp.toISOString(), warning: '' };
           } else {
             exp.setDate(exp.getDate() + (act === 'yearly' ? 365 : 30));
-            subObj = { status: 'active', plan: act, startedAt: new Date().toISOString(), expiresAt: exp.toISOString() };
+            subObj = { status: 'active', plan: act, startedAt: new Date().toISOString(), expiresAt: exp.toISOString(), warning: '' };
           }
           try {
             await fbDb.collection('shops').doc(uid).set({ state: { subscription: subObj }, updatedAt: new Date().toISOString() }, { merge: true });
@@ -3373,6 +3407,23 @@
           } catch (err) {
             showToast('Update failed — check Firestore Admin rules', 'error');
           }
+        });
+      });
+
+      wrap.querySelectorAll('[data-del-shop-uid]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const uid = btn.getAttribute('data-del-shop-uid');
+          const sName = btn.getAttribute('data-del-shop-name') || 'this shop';
+          openConfirm('Delete Shop Permanently', `Delete "${sName}" and all its cloud data (bills, stock, IMEIs)? This cannot be undone.`, async () => {
+            try {
+              await fbDb.collection('shops').doc(uid).delete();
+              adminShopsCache = adminShopsCache.filter(sh => sh.uid !== uid);
+              renderAdminMetricsAndList();
+              showToast(`Shop "${sName}" deleted from Cloud!`);
+            } catch (err) {
+              showToast('Delete failed — check Firestore Admin rules', 'error');
+            }
+          });
         });
       });
     }
@@ -3431,6 +3482,7 @@
       // Subscription & Admin Modal events
       updatePlanBadge();
       document.getElementById('plan-badge-btn').addEventListener('click', () => openSubModal(false, 'plans'));
+      const swu = document.getElementById('shop-warning-upgrade-btn'); if (swu) swu.addEventListener('click', () => openSubModal(true, 'plans'));
       document.getElementById('close-sub-modal-btn').addEventListener('click', () => closeModal('sub-modal'));
       document.querySelectorAll('.sub-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -3716,6 +3768,7 @@
         document.getElementById('set-address').value = state.settings.address;
         document.getElementById('set-state').value = state.settings.state;
         document.getElementById('set-terms').value = state.settings.terms;
+        const rdb = document.getElementById('reset-demo-data-btn'); if (rdb) rdb.classList.toggle('hidden', !isAdminUser());
         const m = document.getElementById('settings-modal');
         m.classList.remove('hidden'); m.classList.add('flex');
       });
