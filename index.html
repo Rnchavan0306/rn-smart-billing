@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RN Mobile Billing &amp; GST Suite</title>
+  <title>RN Smart Billing</title>
   <meta name="theme-color" content="#4f46e5">
   <link rel="manifest" href="manifest.json">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="RN Billing">
+  <meta name="apple-mobile-web-app-title" content="RN Smart Billing">
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -218,7 +218,7 @@
           <i data-lucide="receipt-indian-rupee" class="w-5 h-5"></i>
         </div>
         <div class="min-w-0">
-          <h1 id="header-store-name" class="text-sm sm:text-base font-bold text-slate-900 truncate">Smart Mobile &amp; Electronics</h1>
+          <h1 id="header-store-name" class="text-sm sm:text-base font-bold text-slate-900 truncate">RN Smart Billing</h1>
           <p class="text-[11px] text-slate-500 truncate" data-i18n="appSubtitle">GST Billing, Catalog &amp; IMEI Suite</p>
         </div>
       </div>
@@ -1339,7 +1339,7 @@
         const raw = localStorage.getItem(SHOPS_REGISTRY_KEY);
         if (raw) return JSON.parse(raw);
       } catch (e) {}
-      return [{ id: 'default', name: 'Smart Mobile & Electronics', phone: 'Default Shop', state: 'Maharashtra', pin: '' }];
+      return [{ id: 'default', name: 'RN Smart Billing', phone: 'Default Shop', state: 'Maharashtra', pin: '' }];
     }
 
     function saveShopsRegistry(list) {
@@ -1537,7 +1537,7 @@
       return {
         lang: 'en',
         settings: {
-          name: 'Smart Mobile & Electronics',
+          name: 'RN Smart Billing',
           gstin: '27AAACR5055K1Z5',
           phone: '+91 98230 11223',
           address: 'Main Road, Mukhed, Nanded, Maharashtra - 431715',

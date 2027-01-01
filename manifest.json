@@ -1,7 +1,7 @@
 {
-  "name": "RN Mobile Billing & GST Suite",
-  "short_name": "RN Billing",
-  "description": "Multi-shop GST billing, IMEI tracker, and product box scanner app.",
+  "name": "RN Smart Billing",
+  "short_name": "RN Smart Billing",
+  "description": "All-shop GST Billing, Box Scanner, IMEI/Batch Tracker & Cloud Sync App.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f8fafc",
