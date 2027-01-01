@@ -152,7 +152,7 @@
           <i data-lucide="shopping-cart" class="w-6 h-6 text-white"></i>
         </div>
         <div class="text-2xl font-black italic tracking-tight bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 bg-clip-text text-transparent leading-none">RN</div>
-        <div class="text-base font-extrabold text-white tracking-tight mt-0.5">Smart Billing</div>
+        <div id="sidebar-brand-title" class="text-base font-extrabold text-white tracking-tight mt-0.5 leading-snug px-1 break-words">Smart Billing</div>
         <div class="text-[10px] text-blue-200/80 mt-0.5 leading-tight">Smart Business...<br>Smart Billing...</div>
       </div>
 
@@ -187,13 +187,17 @@
             <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
             <span>Settings</span>
           </button>
-          <button id="side-cloud-btn" type="button" class="side-nav-btn w-full px-3.5 py-2.5 flex items-center gap-3">
+          <button id="side-cloud-btn" type="button" class="hidden side-nav-btn w-full px-3.5 py-2.5 flex items-center gap-3">
             <i data-lucide="cloud-upload" class="w-4 h-4 shrink-0"></i>
             <span>Backup / Cloud</span>
           </button>
           <button id="side-plan-btn" type="button" class="side-nav-btn w-full px-3.5 py-2.5 flex items-center gap-3">
             <i data-lucide="crown" class="w-4 h-4 shrink-0 text-amber-300"></i>
             <span>Plans / Admin</span>
+          </button>
+          <button id="side-logout-btn" type="button" class="side-nav-btn w-full px-3.5 py-2.5 flex items-center gap-3 text-rose-200 hover:bg-rose-500/20 hover:text-white">
+            <i data-lucide="log-out" class="w-4 h-4 shrink-0"></i>
+            <span>Logout</span>
           </button>
         </div>
       </nav>
@@ -223,7 +227,7 @@
             <i data-lucide="menu" class="w-5 h-5"></i>
           </button>
           <div class="min-w-0">
-            <h1 class="text-sm sm:text-lg font-extrabold text-blue-900 truncate leading-tight">RN Smart Billing</h1>
+            <h1 id="topbar-brand-title" class="text-sm sm:text-lg font-extrabold text-blue-900 truncate leading-tight">RN Smart Billing</h1>
             <p class="text-[11px] text-slate-500 truncate" data-i18n="appSubtitle">Billing • Inventory • Reports</p>
           </div>
         </div>
@@ -248,7 +252,7 @@
           </button>
 
           <!-- Cloud Sync Pill -->
-          <button id="cloud-account-btn" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition" title="Multi-Shop Account, Cloud Sync &amp; Install App">
+          <button id="cloud-account-btn" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition" title="Multi-Shop Account, Cloud Sync &amp; Install App">
             <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
             <span class="hidden md:inline" id="sync-status-label">Local</span>
             <i data-lucide="cloud" class="w-3.5 h-3.5 text-blue-600"></i>
@@ -1266,6 +1270,44 @@
             <button type="button" id="admin-save-pay-btn" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700">Save UPI &amp; WhatsApp</button>
           </div>
 
+          <!-- Create New Shop Login ID (Directly from Admin Panel!) -->
+          <form id="admin-create-shop-form" class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-bold text-emerald-900">➕ Create New Shop Login ID &amp; Password</div>
+              <span class="text-[10px] font-semibold text-emerald-700">Auto-creates in Firebase</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="ac-shop-name" required type="text" placeholder="Shop Name (e.g. Balaji Mobile)" class="px-3 py-1.5 rounded-lg border border-emerald-200 bg-white text-xs">
+              <input id="ac-shop-phone" type="text" placeholder="Owner Phone / WhatsApp" class="px-3 py-1.5 rounded-lg border border-emerald-200 bg-white text-xs">
+              <input id="ac-shop-email" required type="email" placeholder="Shop Login ID (Email)" class="px-3 py-1.5 rounded-lg border border-emerald-200 bg-white text-xs">
+              <input id="ac-shop-pass" required type="text" minlength="6" placeholder="Password (min 6 chars)" class="px-3 py-1.5 rounded-lg border border-emerald-200 bg-white text-xs font-mono">
+              <select id="ac-shop-biz" class="px-3 py-1.5 rounded-lg border border-emerald-200 bg-white text-xs">
+                <option value="mobile">Mobile &amp; Electronics</option>
+                <option value="kirana">Kirana / General Store</option>
+                <option value="medical">Medical / Pharmacy</option>
+                <option value="clothing">Clothing / Footwear</option>
+                <option value="hardware">Hardware / Electrical</option>
+                <option value="bakery">Bakery / Cafe / Food</option>
+              </select>
+              <select id="ac-shop-plan" class="px-3 py-1.5 rounded-lg border border-emerald-200 bg-white text-xs">
+                <option value="trial">7-Day Free Trial</option>
+                <option value="monthly">Monthly Paid (₹499 / 30d)</option>
+                <option value="yearly">Yearly Paid (₹3,999 / 1 Yr)</option>
+              </select>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="submit" id="ac-create-btn" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">Create Shop ID</button>
+              <span id="ac-create-status" class="text-[11px] text-emerald-800"></span>
+            </div>
+            <div id="ac-created-share-box" class="hidden rounded-lg bg-white border border-emerald-200 p-2.5 text-[11px] space-y-2">
+              <div id="ac-created-details" class="font-mono text-slate-800 whitespace-pre-line"></div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="ac-copy-creds-btn" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white font-semibold hover:bg-slate-900">Copy Login Details</button>
+                <a id="ac-wa-share-btn" href="#" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-700">Send on WhatsApp</a>
+              </div>
+            </div>
+          </form>
+
           <!-- Admin SaaS KPI Cards -->
           <div id="admin-modal-kpis" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
 
@@ -1288,6 +1330,38 @@
             <p class="text-slate-400">Click Refresh List to load shops from Firebase Firestore.</p>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Clean Login Gate (Email + Password only; Admin creates shop IDs) -->
+  <div id="login-gate-overlay" class="no-print fixed inset-0 z-[90] flex items-center justify-center p-4" style="background: linear-gradient(135deg, #041338 0%, #0a2a75 45%, #0066ff 100%);">
+    <div class="w-full max-w-sm rounded-3xl bg-white/95 backdrop-blur-xl shadow-2xl border border-white/60 p-6 sm:p-7 space-y-5">
+      <div class="text-center space-y-1.5">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-400 flex items-center justify-center shadow-lg shadow-blue-600/30">
+          <i data-lucide="shopping-cart" class="w-7 h-7 text-white"></i>
+        </div>
+        <h2 class="text-2xl font-black tracking-tight text-blue-950">RN Smart Billing</h2>
+        <p class="text-xs text-slate-500">Sign in with your Shop Login ID &amp; Password</p>
+      </div>
+
+      <form id="login-gate-form" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Login ID (Email)</label>
+          <input id="gate-email" type="email" required placeholder="shop@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+          <input id="gate-password" type="password" required placeholder="Enter your password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <p id="gate-error-msg" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-100 rounded-lg px-3 py-2"></p>
+        <button id="gate-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 text-white text-sm font-bold shadow-lg shadow-blue-600/30 hover:opacity-95 transition">
+          Login to Dashboard
+        </button>
+      </form>
+
+      <div class="pt-2 border-t border-slate-100 text-center text-[11px] text-slate-500">
+        Need a Shop ID? Contact <strong class="text-blue-800">RN Smart Billing</strong> Admin.
       </div>
     </div>
   </div>
@@ -1715,7 +1789,7 @@
 
     // ---------- DASHBOARD ----------
     function renderDashboard() {
-      document.getElementById('header-store-name').textContent = state.settings.name;
+      applyBrandAndRoleUI();
       const totalSales = state.invoices.reduce((s, inv) => s + (Number(inv.grandTotal) || 0), 0);
       const pendingAmt = state.invoices.filter(i => i.status === 'Pending').reduce((s, inv) => s + (Number(inv.grandTotal) || 0), 0);
       const totalStock = state.products.reduce((s, p) => s + (Number(p.stock) || 0), 0);
@@ -3087,6 +3161,7 @@
             outBtn.classList.remove('hidden');
             updateSyncBadge('Cloud', 'bg-emerald-500');
             updatePlanBadge();
+            applyBrandAndRoleUI();
             if (isAdminUser()) loadAdminShopsList();
             // Auto-pull latest shop data from Firestore when signing in
             fbDb.collection('shops').doc(user.uid).get().then(doc => {
@@ -3103,6 +3178,7 @@
             outBtn.classList.add('hidden');
             updateSyncBadge('Local', 'bg-amber-400');
             updatePlanBadge();
+            applyBrandAndRoleUI();
             const ab = document.getElementById('admin-dash-banner'); if (ab) ab.classList.add('hidden');
           }
         });
@@ -3455,12 +3531,80 @@
       }
     }
 
+
+    function applyBrandAndRoleUI() {
+      const isAdm = isAdminUser();
+      const shopName = (state.settings && state.settings.name && state.settings.name.trim()) ? state.settings.name.trim() : 'RN Smart Billing';
+      const displayName = isAdm ? 'RN Smart Billing' : shopName;
+
+      const sbTitle = document.getElementById('sidebar-brand-title');
+      if (sbTitle) sbTitle.textContent = isAdm ? 'Smart Billing' : displayName;
+
+      const tbTitle = document.getElementById('topbar-brand-title');
+      if (tbTitle) tbTitle.textContent = displayName;
+
+      const storePill = document.getElementById('header-store-name');
+      if (storePill) storePill.textContent = displayName;
+
+      document.title = displayName;
+
+      // Show Backup/Cloud buttons ONLY to Admin
+      const sideCloud = document.getElementById('side-cloud-btn');
+      if (sideCloud) sideCloud.classList.toggle('hidden', !isAdm);
+      const headCloud = document.getElementById('cloud-account-btn');
+      if (headCloud) headCloud.classList.toggle('hidden', !isAdm);
+
+      // Show/Hide Login Gate depending on signed-in status
+      const gate = document.getElementById('login-gate-overlay');
+      if (gate) {
+        if (fbUser) {
+          gate.classList.add('hidden');
+          gate.classList.remove('flex');
+        } else {
+          gate.classList.remove('hidden');
+          gate.classList.add('flex');
+        }
+      }
+    }
+
     // ---------- EVENT WIRING ----------
     document.addEventListener('DOMContentLoaded', () => {
       populateStateSelects();
       applyLanguage();
       resetInvoiceForm();
       renderDashboard();
+
+      // Clean Shop Login Gate form
+      document.getElementById('login-gate-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const email = document.getElementById('gate-email').value.trim();
+        const pass = document.getElementById('gate-password').value;
+        const errEl = document.getElementById('gate-error-msg');
+        const btn = document.getElementById('gate-submit-btn');
+        errEl.classList.add('hidden');
+        if (!fbAuth) {
+          errEl.textContent = 'Connecting to server... please try again in 2 seconds.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        btn.disabled = true; btn.textContent = 'Signing in...';
+        try {
+          await fbAuth.signInWithEmailAndPassword(email, pass);
+          document.getElementById('login-gate-form').reset();
+          showToast('Welcome back!');
+        } catch (err) {
+          errEl.textContent = 'Invalid Login ID or Password. Please check and try again.';
+          errEl.classList.remove('hidden');
+        } finally {
+          btn.disabled = false; btn.textContent = 'Login to Dashboard';
+        }
+      });
+      const slg = document.getElementById('side-logout-btn');
+      if (slg) slg.addEventListener('click', async () => {
+        closeSidebar();
+        if (fbAuth) await fbAuth.signOut();
+        showToast('Logged out successfully');
+      });
 
       // Mobile sidebar drawer & sidebar shortcut buttons
       const sidebarEl = document.getElementById('app-sidebar');
@@ -3501,6 +3645,95 @@
         updateSubscriptionPaymentLinks();
         showToast('Admin UPI & WhatsApp saved!');
       });
+      // Admin: Create New Shop Login ID without logging out Admin (uses secondary Firebase app instance)
+      const acForm = document.getElementById('admin-create-shop-form');
+      if (acForm) {
+        let lastCredsText = '';
+        acForm.addEventListener('submit', async e => {
+          e.preventDefault();
+          if (!isAdminUser() || !fbDb || !window.firebase) {
+            showToast('Sign in as Admin first', 'error');
+            return;
+          }
+          const sName = document.getElementById('ac-shop-name').value.trim();
+          const sPhone = document.getElementById('ac-shop-phone').value.trim();
+          const sEmail = document.getElementById('ac-shop-email').value.trim();
+          const sPass = document.getElementById('ac-shop-pass').value;
+          const sBiz = document.getElementById('ac-shop-biz').value || 'mobile';
+          const sPlan = document.getElementById('ac-shop-plan').value || 'trial';
+          const btn = document.getElementById('ac-create-btn');
+          const statusEl = document.getElementById('ac-create-status');
+          const shareBox = document.getElementById('ac-created-share-box');
+
+          btn.disabled = true; btn.textContent = 'Creating...';
+          statusEl.textContent = '';
+          let secApp = null;
+          try {
+            const appName = 'shopCreator_' + Date.now();
+            secApp = window.firebase.initializeApp(DEFAULT_FIREBASE_CONFIG, appName);
+            const secAuth = secApp.auth();
+            const cred = await secAuth.createUserWithEmailAndPassword(sEmail, sPass);
+            const newUid = cred.user.uid;
+            await secAuth.signOut();
+
+            const exp = new Date();
+            const days = sPlan === 'yearly' ? 365 : sPlan === 'monthly' ? 30 : 7;
+            exp.setDate(exp.getDate() + days);
+
+            const starterState = getDefaultState();
+            starterState.settings.name = sName;
+            starterState.settings.phone = sPhone;
+            starterState.settings.bizType = sBiz;
+            starterState.products = [];
+            starterState.imeis = [];
+            starterState.invoices = [];
+            starterState.subscription = {
+              status: sPlan === 'trial' ? 'trial' : 'active',
+              plan: sPlan,
+              startedAt: new Date().toISOString(),
+              expiresAt: exp.toISOString(),
+              warning: ''
+            };
+
+            await fbDb.collection('shops').doc(newUid).set({
+              ownerEmail: sEmail,
+              updatedAt: new Date().toISOString(),
+              state: starterState
+            });
+
+            lastCredsText = `Welcome to ${sName} (RN Smart Billing)!\nApp Link: https://rnchavan0306.github.io/rn-smart-billing/\nLogin ID: ${sEmail}\nPassword: ${sPass}\nPlan: ${sPlan.toUpperCase()} (${days} days)`;
+            document.getElementById('ac-created-details').textContent = lastCredsText;
+            const waNum = sPhone.replace(/[^\d]/g, '');
+            const waUrl = (waNum.length >= 10 ? `https://wa.me/${waNum.length === 10 ? '91' + waNum : waNum}` : 'https://wa.me/') + `?text=${encodeURIComponent(lastCredsText)}`;
+            document.getElementById('ac-wa-share-btn').href = waUrl;
+            shareBox.classList.remove('hidden');
+
+            acForm.reset();
+            statusEl.textContent = 'Created! Shop added with clean dashboard.';
+            showToast(`Shop "${sName}" created!`);
+            loadAdminShopsList();
+          } catch (err) {
+            statusEl.textContent = err.message || 'Could not create shop ID.';
+            showToast(err.message || 'Create failed', 'error');
+          } finally {
+            if (secApp) { try { await secApp.delete(); } catch (e) {} }
+            btn.disabled = false; btn.textContent = 'Create Shop ID';
+          }
+        });
+        document.getElementById('ac-copy-creds-btn').addEventListener('click', () => {
+          if (!lastCredsText) return;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(lastCredsText).catch(() => {});
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = lastCredsText; document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); } catch (e) {} ta.remove();
+          }
+          showToast('Login ID & Password copied!');
+        });
+      }
+
+      // Admin: refresh shops & listeners
       document.getElementById('admin-refresh-shops-btn').addEventListener('click', loadAdminShopsList);
       document.getElementById('admin-dash-refresh-btn').addEventListener('click', loadAdminShopsList);
       document.getElementById('admin-dash-open-btn').addEventListener('click', () => { openSubModal(false, 'admin'); loadAdminShopsList(); });
@@ -3780,7 +4013,7 @@
           terms: document.getElementById('set-terms').value.trim()
         };
         saveState(); closeModal('settings-modal');
-        applyBusinessType(); renderDashboard(); renderProducts(); renderInvoicePreview();
+        applyBusinessType(); applyBrandAndRoleUI(); renderDashboard(); renderProducts(); renderInvoicePreview();
         showToast('Store settings updated');
       });
       document.getElementById('reset-demo-data-btn').addEventListener('click', () => {
