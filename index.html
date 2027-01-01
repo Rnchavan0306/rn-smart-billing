@@ -164,6 +164,7 @@
     #product-modal > div,
     #imei-modal > div,
     #settings-modal > div,
+    #sub-modal > div,
     #kpi-detail-modal > div,
     #confirm-modal > div {
       background: linear-gradient(160deg, rgba(255,255,255,0.96) 0%, rgba(241,245,249,0.92) 100%) !important;
@@ -254,6 +255,10 @@
         <button id="lang-toggle-btn" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition" title="Switch Language">
           हिं / EN
         </button>
+        <button id="plan-badge-btn" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 text-[11px] font-bold text-amber-800 hover:bg-amber-100 transition shrink-0" title="Subscription Plan &amp; Upgrade">
+          <i data-lucide="crown" class="w-3.5 h-3.5"></i>
+          <span id="plan-badge-text">Trial</span>
+        </button>
         <button id="cloud-account-btn" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition" title="Multi-Shop Account, Cloud Sync &amp; Install App">
           <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
           <span class="hidden md:inline" id="sync-status-label">Local</span>
@@ -305,6 +310,26 @@
           <i data-lucide="download" class="w-3.5 h-3.5"></i>
           <span data-i18n="exportInvoices">Export Invoices CSV</span>
         </button>
+      </div>
+
+      <!-- Master Admin Multi-Shop Overview Banner (Visible ONLY to Admin email) -->
+      <div id="admin-dash-banner" class="hidden rounded-2xl border border-indigo-200 bg-gradient-to-r from-indigo-600 via-indigo-700 to-cyan-600 text-white p-4 shadow-lg">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+              <i data-lucide="shield-check" class="w-5 h-5 text-amber-300"></i>
+            </div>
+            <div class="min-w-0">
+              <h3 class="text-sm font-bold truncate">★ Master Admin — All Shops Overview</h3>
+              <p id="admin-dash-summary-line" class="text-[11px] text-indigo-100 truncate">Loading all registered shops from Firebase...</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" id="admin-dash-refresh-btn" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold transition">Refresh</button>
+            <button type="button" id="admin-dash-open-btn" class="px-3.5 py-1.5 rounded-lg bg-white text-indigo-700 hover:bg-indigo-50 text-xs font-bold shadow-xs transition">Open Admin Panel →</button>
+          </div>
+        </div>
+        <div id="admin-dash-kpis" class="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
       </div>
 
       <!-- KPI Cards -->
@@ -767,6 +792,17 @@
       </div>
       <form id="settings-form" class="p-5 space-y-3">
         <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Business / Shop Type (Auto-adapts App)</label>
+          <select id="set-biz-type" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="mobile">Mobile &amp; Electronics (IMEI Tracker)</option>
+            <option value="kirana">Kirana / General Store (Batch &amp; Expiry)</option>
+            <option value="medical">Medical / Pharmacy (Batch &amp; Expiry)</option>
+            <option value="clothing">Clothing / Footwear (Size &amp; Variants)</option>
+            <option value="hardware">Hardware / Electrical (Serial / Lot)</option>
+            <option value="bakery">Bakery / Cafe / Food (Batch / Freshness)</option>
+          </select>
+        </div>
+        <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">Business / Shop Name</label>
           <input id="set-name" required type="text" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
         </div>
@@ -1139,6 +1175,128 @@
     </div>
   </div>
 
+  <!-- Subscription & Admin Panel Modal -->
+  <div id="sub-modal" class="no-print fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-[55] hidden items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-indigo-600 to-cyan-600 text-white">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center shrink-0">
+            <i data-lucide="crown" class="w-4 h-4 text-amber-300"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-sm sm:text-base font-bold truncate">RN Smart Billing — Plans &amp; Subscription</h3>
+            <p id="sub-modal-status-line" class="text-[11px] text-indigo-100 truncate">7-Day Free Trial</p>
+          </div>
+        </div>
+        <button id="close-sub-modal-btn" class="p-1.5 rounded-lg text-white/80 hover:bg-white/20 hover:text-white shrink-0">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="px-5 pt-2.5 border-b border-slate-100 flex gap-2 text-xs font-semibold">
+        <button type="button" data-sub-tab="plans" class="sub-tab-btn px-3 py-2 border-b-2 border-indigo-600 text-indigo-700">Upgrade Plan</button>
+        <button type="button" data-sub-tab="admin" id="sub-admin-tab-btn" class="hidden sub-tab-btn px-3 py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800">★ Admin Panel</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-5 space-y-4">
+        <!-- Plans Tab -->
+        <div id="sub-pane-plans" class="space-y-4">
+          <div id="sub-expired-banner" class="hidden rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800 font-medium">
+            Your trial or subscription plan has expired. Choose a plan below and activate to continue creating GST invoices.
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="rounded-2xl border-2 border-slate-200 bg-white p-4 space-y-2.5 flex flex-col justify-between">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wide text-slate-500">Monthly Plan</div>
+                <div class="text-2xl font-extrabold text-slate-900 mt-1">₹299 <span class="text-xs font-medium text-slate-500">/ month</span></div>
+                <ul class="text-xs text-slate-600 mt-2.5 space-y-1">
+                  <li>✓ Unlimited GST Bills &amp; Print/PDF</li>
+                  <li>✓ Mobile Box Scanner (Camera + OCR)</li>
+                  <li>✓ IMEI 1 &amp; 2 Tracker + Stock Alerts</li>
+                  <li>✓ Cloud Backup &amp; Multi-Device Sync</li>
+                </ul>
+              </div>
+              <button type="button" data-select-plan="monthly" class="w-full py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition">Select Monthly (₹299)</button>
+            </div>
+
+            <div class="rounded-2xl border-2 border-emerald-400 bg-emerald-50/40 p-4 space-y-2.5 flex flex-col justify-between relative">
+              <span class="absolute -top-2.5 right-3 px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold">SAVE 30%</span>
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wide text-emerald-700">Yearly Plan</div>
+                <div class="text-2xl font-extrabold text-slate-900 mt-1">₹2,499 <span class="text-xs font-medium text-slate-500">/ year</span></div>
+                <ul class="text-xs text-slate-600 mt-2.5 space-y-1">
+                  <li>✓ Everything in Monthly Plan</li>
+                  <li>✓ Only ~₹208/month effective</li>
+                  <li>✓ Priority WhatsApp Support</li>
+                  <li>✓ Free Future Updates</li>
+                </ul>
+              </div>
+              <button type="button" data-select-plan="yearly" class="w-full py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">Select Yearly (₹2,499)</button>
+            </div>
+          </div>
+
+          <div id="sub-payment-box" class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+            <div class="text-xs font-bold text-slate-800">Pay via UPI &amp; Request Instant Activation</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              <div class="bg-white rounded-lg border border-slate-200 p-2.5">
+                <div class="text-[10px] text-slate-500">Selected Plan</div>
+                <div id="sub-selected-label" class="font-bold text-indigo-700">Yearly — ₹2,499</div>
+              </div>
+              <div class="bg-white rounded-lg border border-slate-200 p-2.5">
+                <div class="text-[10px] text-slate-500">Admin UPI ID</div>
+                <div id="sub-upi-id-display" class="font-mono font-bold text-slate-800">Configure in Admin Panel</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <a id="sub-upi-pay-link" href="#" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition inline-flex items-center gap-1.5">
+                <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> Pay via UPI App
+              </a>
+              <a id="sub-whatsapp-btn" href="#" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition inline-flex items-center gap-1.5">
+                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Send Payment Screenshot (WhatsApp)
+              </a>
+            </div>
+            <p class="text-[11px] text-slate-500">Once payment is received, the admin activates your shop account immediately from the Admin Panel.</p>
+          </div>
+        </div>
+
+        <!-- Master Admin Panel Tab -->
+        <div id="sub-pane-admin" class="hidden space-y-4">
+          <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-3 space-y-2">
+            <div class="text-xs font-bold text-indigo-900">Your Payment Details (Shown to All Shops)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="admin-upi-input" type="text" placeholder="Your UPI ID (e.g. yourname@ybl)" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-mono">
+              <input id="admin-wa-input" type="text" placeholder="WhatsApp No. (e.g. 919823011223)" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-mono">
+            </div>
+            <button type="button" id="admin-save-pay-btn" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700">Save UPI &amp; WhatsApp</button>
+          </div>
+
+          <!-- Admin SaaS KPI Cards -->
+          <div id="admin-modal-kpis" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+
+          <!-- Search & Filter Bar -->
+          <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center justify-between">
+            <input id="admin-shop-search" type="text" placeholder="Search shop name, email, phone..." class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <div class="flex items-center gap-1 flex-wrap" id="admin-filter-pills">
+              <button type="button" data-admin-filter="all" class="admin-filter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-600 text-white">All</button>
+              <button type="button" data-admin-filter="active" class="admin-filter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Paid</button>
+              <button type="button" data-admin-filter="trial" class="admin-filter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Trial</button>
+              <button type="button" data-admin-filter="expired" class="admin-filter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Expired/Locked</button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold text-slate-800">All Registered Cloud Shops</h4>
+            <button type="button" id="admin-refresh-shops-btn" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-[11px] font-semibold text-slate-700 hover:bg-slate-50">Refresh List</button>
+          </div>
+          <div id="admin-shops-list" class="space-y-2.5 text-xs">
+            <p class="text-slate-400">Click Refresh List to load shops from Firebase Firestore.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toast-container" class="no-print fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
@@ -1175,6 +1333,117 @@
     function saveShopsRegistry(list) {
       try { localStorage.setItem(SHOPS_REGISTRY_KEY, JSON.stringify(list)); } catch (e) {}
     }
+    const BUSINESS_TYPES = {
+      mobile: {
+        label: 'Mobile & Electronics',
+        short: 'Mobile',
+        subtitle: 'GST Billing, Catalog & IMEI Suite',
+        trackerTab: 'IMEI Tracker',
+        trackerTitle: 'IMEI Tracker',
+        trackerSub: 'Track every handset by IMEI 1 & 2, variant, warranty expiry, and linked customer bill.',
+        defaultHsn: '8517',
+        defaultGst: 18,
+        categories: ['Smartphones', 'Tablets', 'Audio', 'Accessories']
+      },
+      kirana: {
+        label: 'Kirana / General Store',
+        short: 'Kirana',
+        subtitle: 'Kirana GST Billing & Stock Suite',
+        trackerTab: 'Batch & Expiry',
+        trackerTitle: 'Batch & Expiry Tracker',
+        trackerSub: 'Track grocery lots, packing dates, expiry dates, and stock movement.',
+        defaultHsn: '2106',
+        defaultGst: 5,
+        categories: ['Grocery', 'Beverages', 'Snacks', 'Household']
+      },
+      medical: {
+        label: 'Medical / Pharmacy',
+        short: 'Medical',
+        subtitle: 'Pharmacy GST Billing & Batch Suite',
+        trackerTab: 'Batch & Expiry',
+        trackerTitle: 'Batch & Expiry Tracker',
+        trackerSub: 'Track medicine batches, expiry dates, variants, and linked customer bills.',
+        defaultHsn: '3004',
+        defaultGst: 12,
+        categories: ['Tablets', 'Syrups', 'Surgical', 'Wellness']
+      },
+      clothing: {
+        label: 'Clothing / Footwear',
+        short: 'Clothing',
+        subtitle: 'Garments GST Billing & Size Suite',
+        trackerTab: 'Size & Variants',
+        trackerTitle: 'Size & Variant Tracker',
+        trackerSub: 'Track garment/footwear sizes, colors, SKUs, and sold customer bills.',
+        defaultHsn: '6205',
+        defaultGst: 5,
+        categories: ['Menswear', 'Womenswear', 'Kids', 'Footwear']
+      },
+      hardware: {
+        label: 'Hardware / Electrical',
+        short: 'Hardware',
+        subtitle: 'Hardware GST Billing & Serial Suite',
+        trackerTab: 'Serial / Lot',
+        trackerTitle: 'Serial & Lot Tracker',
+        trackerSub: 'Track tool serials, warranty expiry, electrical lots, and customer bills.',
+        defaultHsn: '8536',
+        defaultGst: 18,
+        categories: ['Electrical', 'Plumbing', 'Tools', 'Paints']
+      },
+      bakery: {
+        label: 'Bakery / Cafe / Food',
+        short: 'Bakery',
+        subtitle: 'Bakery & Cafe Quick GST Billing',
+        trackerTab: 'Batch / Fresh',
+        trackerTitle: 'Batch & Freshness Tracker',
+        trackerSub: 'Track daily fresh batches, expiry dates, and custom order bills.',
+        defaultHsn: '1905',
+        defaultGst: 5,
+        categories: ['Cakes', 'Pastries', 'Snacks', 'Beverages']
+      }
+    };
+
+    function getActiveBizType() {
+      const k = (state.settings && state.settings.bizType) || 'mobile';
+      return BUSINESS_TYPES[k] || BUSINESS_TYPES.mobile;
+    }
+
+    function applyBusinessType() {
+      const biz = getActiveBizType();
+      const subEl = document.querySelector('[data-i18n="appSubtitle"]');
+      if (subEl && state.lang === 'en') subEl.textContent = biz.subtitle;
+
+      document.querySelectorAll('[data-i18n="navImei"]').forEach(el => {
+        if (state.lang === 'en') el.textContent = biz.trackerTab;
+      });
+      const itEl = document.querySelector('[data-i18n="imeiTitle"]');
+      if (itEl && state.lang === 'en') itEl.textContent = biz.trackerTitle;
+      const isEl = document.querySelector('[data-i18n="imeiSub"]');
+      if (isEl && state.lang === 'en') isEl.textContent = biz.trackerSub;
+
+      // Update product category selects
+      const catOpts = biz.categories.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('') + '<option value="Other">Other</option>';
+      ['prod-category', 'scan-category'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          const cur = el.value;
+          el.innerHTML = catOpts;
+          if ([...el.options].some(o => o.value === cur)) el.value = cur;
+        }
+      });
+      const fEl = document.getElementById('prod-cat-filter');
+      if (fEl) {
+        const cur = fEl.value;
+        fEl.innerHTML = '<option value="All">All Categories</option>' + catOpts;
+        if ([...fEl.options].some(o => o.value === cur)) fEl.value = cur;
+      }
+
+      // Default HSN & GST in scanner form
+      const hsnEl = document.getElementById('scan-hsn');
+      const gstEl = document.getElementById('scan-gst');
+      if (hsnEl && !hsnEl.dataset.userEdited) hsnEl.value = biz.defaultHsn;
+      if (gstEl && !gstEl.dataset.userEdited) gstEl.value = String(biz.defaultGst);
+    }
+
     const INDIAN_STATES = [
       'Maharashtra', 'Karnataka', 'Telangana', 'Gujarat', 'Madhya Pradesh',
       'Delhi', 'Tamil Nadu', 'Uttar Pradesh', 'Rajasthan', 'West Bengal',
@@ -1322,6 +1591,7 @@
       } catch (e) {}
       if (fbUser && fbDb) {
         fbDb.collection('shops').doc(fbUser.uid).set({
+          ownerEmail: fbUser.email || '',
           updatedAt: new Date().toISOString(),
           state: state
         }, { merge: true }).catch(() => {});
@@ -1425,6 +1695,7 @@
         if (dict[key]) el.textContent = dict[key];
       });
       document.getElementById('lang-toggle-btn').textContent = state.lang === 'en' ? 'हिं / EN' : 'EN / हिं';
+      applyBusinessType();
     }
 
     // ---------- NAVIGATION ----------
@@ -1902,6 +2173,11 @@
       form.reset();
       document.getElementById('prod-id').value = id || '';
       document.getElementById('product-modal-title').textContent = id ? 'Edit Product' : 'Add Product';
+      if (!id) {
+        const biz = getActiveBizType();
+        document.getElementById('prod-hsn').value = biz.defaultHsn;
+        document.getElementById('prod-gst').value = String(biz.defaultGst);
+      }
       if (id) {
         const p = state.products.find(x => x.id === id);
         if (p) {
@@ -2270,6 +2546,11 @@
     }
 
     function saveCurrentInvoice() {
+      if (!isAdminUser() && getSubDaysLeft() <= 0) {
+        openSubModal(true, 'plans');
+        showToast('Plan expired — please upgrade to save new bills', 'error');
+        return;
+      }
       const custName = document.getElementById('inv-cust-name').value.trim();
       if (!custName) {
         showToast('Please enter Customer Name', 'error');
@@ -2810,6 +3091,8 @@
             badge.className = 'text-[11px] font-semibold text-emerald-700';
             outBtn.classList.remove('hidden');
             updateSyncBadge('Cloud', 'bg-emerald-500');
+            updatePlanBadge();
+            if (isAdminUser()) loadAdminShopsList();
             // Auto-pull latest shop data from Firestore when signing in
             fbDb.collection('shops').doc(user.uid).get().then(doc => {
               if (doc.exists && doc.data() && doc.data().state) {
@@ -2824,6 +3107,8 @@
             badge.className = 'text-[11px] font-medium text-slate-500';
             outBtn.classList.add('hidden');
             updateSyncBadge('Local', 'bg-amber-400');
+            updatePlanBadge();
+            const ab = document.getElementById('admin-dash-banner'); if (ab) ab.classList.add('hidden');
           }
         });
       } catch (err) {
@@ -2838,12 +3123,350 @@
       if (btn) btn.classList.remove('hidden');
     });
 
+
+    // ---------- SUBSCRIPTION PLANS & MASTER ADMIN PANEL ----------
+    const ADMIN_EMAIL = 'mr.rnchavan0306@gmail.com';
+    const SUB_PLANS = {
+      trial: { label: '7-Day Free Trial', price: 0, days: 7 },
+      monthly: { label: 'Monthly', price: 299, days: 30 },
+      yearly: { label: 'Yearly', price: 2499, days: 365 }
+    };
+    const ADMIN_CFG_KEY = 'rn_billing_admin_pay_v1';
+    let selectedPlanKey = 'yearly';
+
+    function getAdminPayCfg() {
+      try {
+        const r = localStorage.getItem(ADMIN_CFG_KEY);
+        if (r) return JSON.parse(r);
+      } catch (e) {}
+      return { upiId: 'yourname@ybl', whatsapp: '' };
+    }
+
+    function ensureSubscriptionObj() {
+      if (!state.subscription) {
+        const exp = new Date();
+        exp.setDate(exp.getDate() + 7);
+        state.subscription = {
+          status: 'trial',
+          plan: 'trial',
+          startedAt: new Date().toISOString(),
+          expiresAt: exp.toISOString()
+        };
+      }
+      return state.subscription;
+    }
+
+    function isAdminUser() {
+      return Boolean(fbUser && fbUser.email && fbUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
+    }
+
+    function getSubDaysLeft() {
+      if (isAdminUser()) return 9999;
+      const sub = ensureSubscriptionObj();
+      if (sub.status === 'suspended') return -1;
+      const diff = new Date(sub.expiresAt).getTime() - Date.now();
+      return Math.ceil(diff / 86400000);
+    }
+
+    function updatePlanBadge() {
+      const btn = document.getElementById('plan-badge-btn');
+      const txt = document.getElementById('plan-badge-text');
+      if (!btn || !txt) return;
+      if (isAdminUser()) {
+        txt.textContent = 'Admin';
+        btn.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-indigo-300 bg-indigo-50 text-[11px] font-bold text-indigo-800 hover:bg-indigo-100 transition shrink-0';
+        const tabBtn = document.getElementById('sub-admin-tab-btn');
+        if (tabBtn) tabBtn.classList.remove('hidden');
+        return;
+      }
+      const tabBtn = document.getElementById('sub-admin-tab-btn');
+      if (tabBtn) tabBtn.classList.add('hidden');
+      const sub = ensureSubscriptionObj();
+      const days = getSubDaysLeft();
+      if (sub.status === 'suspended' || days <= 0) {
+        txt.textContent = 'Expired';
+        btn.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-rose-300 bg-rose-50 text-[11px] font-bold text-rose-700 hover:bg-rose-100 transition shrink-0';
+      } else if (sub.plan === 'trial') {
+        txt.textContent = `Trial ${days}d`;
+        btn.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 text-[11px] font-bold text-amber-800 hover:bg-amber-100 transition shrink-0';
+      } else {
+        txt.textContent = `Pro ${days}d`;
+        btn.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 text-[11px] font-bold text-emerald-800 hover:bg-emerald-100 transition shrink-0';
+      }
+    }
+
+    function updateSubscriptionPaymentLinks() {
+      const plan = SUB_PLANS[selectedPlanKey] || SUB_PLANS.yearly;
+      const cfg = getAdminPayCfg();
+      const lbl = document.getElementById('sub-selected-label');
+      const upiDisp = document.getElementById('sub-upi-id-display');
+      const upiLink = document.getElementById('sub-upi-pay-link');
+      const waLink = document.getElementById('sub-whatsapp-btn');
+      if (lbl) lbl.textContent = `${plan.label} — ₹${plan.price.toLocaleString('en-IN')}`;
+      if (upiDisp) upiDisp.textContent = cfg.upiId || 'Set UPI ID in Admin Panel';
+
+      const shopEmail = fbUser ? fbUser.email : (state.settings.name || 'My Shop');
+      const upiHref = `upi://pay?pa=${encodeURIComponent(cfg.upiId || '')}&pn=${encodeURIComponent('RN Smart Billing')}&am=${plan.price}&cu=INR&tn=${encodeURIComponent(plan.label + ' ' + shopEmail)}`;
+      if (upiLink) upiLink.href = upiHref;
+
+      const waNum = (cfg.whatsapp || '').replace(/[^\d]/g, '');
+      const waMsg = encodeURIComponent(`Hello! I want to activate RN Smart Billing (${plan.label} - ₹${plan.price}).\nShop Account: ${shopEmail}\nI am sharing the payment screenshot.`);
+      if (waLink) waLink.href = waNum ? `https://wa.me/${waNum}?text=${waMsg}` : `https://wa.me/?text=${waMsg}`;
+    }
+
+    function openSubModal(forceExpired = false, defaultTab = 'plans') {
+      const sub = ensureSubscriptionObj();
+      const days = getSubDaysLeft();
+      const statusLine = document.getElementById('sub-modal-status-line');
+      if (statusLine) {
+        statusLine.textContent = isAdminUser()
+          ? 'Master Admin Access (Unlimited)'
+          : days > 0 ? `${SUB_PLANS[sub.plan]?.label || sub.plan} · ${days} day(s) remaining` : 'Plan Expired — Upgrade to continue';
+      }
+      const expBanner = document.getElementById('sub-expired-banner');
+      if (expBanner) expBanner.classList.toggle('hidden', !(forceExpired || (!isAdminUser() && days <= 0)));
+      updateSubscriptionPaymentLinks();
+
+      const cfg = getAdminPayCfg();
+      const uIn = document.getElementById('admin-upi-input');
+      const wIn = document.getElementById('admin-wa-input');
+      if (uIn) uIn.value = cfg.upiId || '';
+      if (wIn) wIn.value = cfg.whatsapp || '';
+
+      switchSubTab(isAdminUser() && defaultTab === 'admin' ? 'admin' : 'plans');
+      const m = document.getElementById('sub-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function switchSubTab(tab) {
+      document.querySelectorAll('.sub-tab-btn').forEach(b => {
+        const active = b.getAttribute('data-sub-tab') === tab;
+        b.classList.toggle('border-indigo-600', active);
+        b.classList.toggle('text-indigo-700', active);
+        b.classList.toggle('border-transparent', !active);
+        b.classList.toggle('text-slate-500', !active);
+      });
+      document.getElementById('sub-pane-plans').classList.toggle('hidden', tab !== 'plans');
+      document.getElementById('sub-pane-admin').classList.toggle('hidden', tab !== 'admin');
+    }
+
+    let adminShopsCache = [];
+    let adminFilterMode = 'all';
+
+    function classifyShopStatus(sub) {
+      if (!sub) return 'trial';
+      if (sub.status === 'suspended') return 'expired';
+      if (sub.expiresAt) {
+        const left = new Date(sub.expiresAt).getTime() - Date.now();
+        if (left <= 0) return 'expired';
+      }
+      if (sub.plan === 'monthly' || sub.plan === 'yearly' || sub.status === 'active') return 'active';
+      return 'trial';
+    }
+
+    function renderAdminMetricsAndList() {
+      const wrap = document.getElementById('admin-shops-list');
+      const modalKpis = document.getElementById('admin-modal-kpis');
+      const dashBanner = document.getElementById('admin-dash-banner');
+      const dashSummary = document.getElementById('admin-dash-summary-line');
+      const dashKpis = document.getElementById('admin-dash-kpis');
+
+      if (!isAdminUser()) {
+        if (dashBanner) dashBanner.classList.add('hidden');
+        return;
+      }
+      if (dashBanner) dashBanner.classList.remove('hidden');
+
+      const totalShops = adminShopsCache.length;
+      const activeShops = adminShopsCache.filter(x => x.statusCat === 'active').length;
+      const trialShops = adminShopsCache.filter(x => x.statusCat === 'trial').length;
+      const expiredShops = adminShopsCache.filter(x => x.statusCat === 'expired').length;
+      const totalBillsAll = adminShopsCache.reduce((a, x) => a + x.billCount, 0);
+      const totalSalesAll = adminShopsCache.reduce((a, x) => a + x.totalSales, 0);
+      const estSubRev = adminShopsCache.reduce((a, x) => {
+        if (x.statusCat !== 'active') return a;
+        return a + (x.sub.plan === 'yearly' ? 2499 : 299);
+      }, 0);
+
+      if (dashSummary) {
+        dashSummary.textContent = `${totalShops} shops total · ${activeShops} Paid · ${trialShops} Trial · ${expiredShops} Expired/Locked`;
+      }
+      if (dashKpis) {
+        const dc = (l, v) => `<div class="rounded-xl bg-white/15 backdrop-blur-xs px-3 py-2"><div class="text-[10px] text-indigo-100">${esc(l)}</div><div class="text-base font-extrabold mt-0.5">${esc(v)}</div></div>`;
+        dashKpis.innerHTML =
+          dc('Total Shops', totalShops) +
+          dc('Paid / Active', activeShops) +
+          dc('All-Shop Bills', totalBillsAll) +
+          dc('Combined Sales', fmtINR(totalSalesAll));
+      }
+
+      if (modalKpis) {
+        const mc = (l, v, c = 'text-slate-900') => `<div class="rounded-xl border border-slate-200 bg-white px-3 py-2"><div class="text-[10px] text-slate-500">${esc(l)}</div><div class="text-sm font-extrabold ${c} mt-0.5">${esc(v)}</div></div>`;
+        modalKpis.innerHTML =
+          mc('Total Shops', totalShops) +
+          mc('Paid / Trial', `${activeShops} / ${trialShops}`, 'text-emerald-700') +
+          mc('Combined Sales', fmtINR(totalSalesAll), 'text-indigo-700') +
+          mc('Est. Plan Rev', fmtINR(estSubRev), 'text-amber-700');
+      }
+
+      if (!wrap) return;
+      const q = ((document.getElementById('admin-shop-search') || {}).value || '').toLowerCase();
+      const filtered = adminShopsCache.filter(x => {
+        const mFilter = adminFilterMode === 'all' || x.statusCat === adminFilterMode;
+        const mQ = !q || x.name.toLowerCase().includes(q) || x.email.toLowerCase().includes(q) || x.phone.toLowerCase().includes(q);
+        return mFilter && mQ;
+      });
+
+      if (!filtered.length) {
+        wrap.innerHTML = '<p class="text-slate-400 py-4 text-center">No matching shops found.</p>';
+        return;
+      }
+
+      const badgeCls = c => c === 'active' ? 'bg-emerald-100 text-emerald-800' : c === 'trial' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800';
+      wrap.innerHTML = filtered.map(x => `
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-white shadow-xs space-y-2">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-bold text-slate-900 text-sm truncate">${esc(x.name)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeCls(x.statusCat)}">${esc((x.sub.plan || 'trial').toUpperCase())}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700">${esc((BUSINESS_TYPES[x.bizType] || BUSINESS_TYPES.mobile).short)}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5 truncate">${esc(x.email)}${x.phone ? ` · 📞 ${esc(x.phone)}` : ''}${x.state ? ` · ${esc(x.state)}` : ''}</div>
+            </div>
+            <div class="flex flex-wrap gap-1.5 shrink-0">
+              <button type="button" data-act-uid="${x.uid}" data-act-plan="trial" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-800 text-[10px] font-semibold hover:bg-amber-200">+7d</button>
+              <button type="button" data-act-uid="${x.uid}" data-act-plan="monthly" class="px-2 py-1 rounded-lg bg-indigo-600 text-white text-[10px] font-semibold hover:bg-indigo-700">+30d</button>
+              <button type="button" data-act-uid="${x.uid}" data-act-plan="yearly" class="px-2 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-semibold hover:bg-emerald-700">+1 Yr</button>
+              <button type="button" data-act-uid="${x.uid}" data-act-plan="suspend" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 text-[10px] font-semibold hover:bg-rose-200">Lock</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 pt-2 border-t border-slate-100 text-[11px]">
+            <div class="bg-slate-50 rounded-lg px-2 py-1"><span class="text-slate-400">Bills:</span> <strong class="text-slate-800">${x.billCount}</strong></div>
+            <div class="bg-slate-50 rounded-lg px-2 py-1"><span class="text-slate-400">Sales:</span> <strong class="text-indigo-700">${fmtINR(x.totalSales)}</strong></div>
+            <div class="bg-slate-50 rounded-lg px-2 py-1"><span class="text-slate-400">Pending:</span> <strong class="text-rose-600">${fmtINR(x.pendingAmt)}</strong></div>
+            <div class="bg-slate-50 rounded-lg px-2 py-1"><span class="text-slate-400">Stock:</span> <strong class="text-slate-800">${x.prodCount}</strong> · IMEI: <strong>${x.imeiCount}</strong></div>
+            <div class="bg-slate-50 rounded-lg px-2 py-1"><span class="text-slate-400">Exp:</span> <strong class="text-slate-800">${esc(x.expStr)}</strong></div>
+          </div>
+        </div>`).join('');
+
+      wrap.querySelectorAll('[data-act-uid]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const uid = btn.getAttribute('data-act-uid');
+          const act = btn.getAttribute('data-act-plan');
+          const exp = new Date();
+          let subObj;
+          if (act === 'suspend') {
+            subObj = { status: 'suspended', plan: 'suspended', expiresAt: new Date(Date.now() - 86400000).toISOString() };
+          } else if (act === 'trial') {
+            exp.setDate(exp.getDate() + 7);
+            subObj = { status: 'trial', plan: 'trial', startedAt: new Date().toISOString(), expiresAt: exp.toISOString() };
+          } else {
+            exp.setDate(exp.getDate() + (act === 'yearly' ? 365 : 30));
+            subObj = { status: 'active', plan: act, startedAt: new Date().toISOString(), expiresAt: exp.toISOString() };
+          }
+          try {
+            await fbDb.collection('shops').doc(uid).set({ state: { subscription: subObj }, updatedAt: new Date().toISOString() }, { merge: true });
+            showToast(`Shop updated: ${act.toUpperCase()}`);
+            loadAdminShopsList();
+          } catch (err) {
+            showToast('Update failed — check Firestore Admin rules', 'error');
+          }
+        });
+      });
+    }
+
+    async function loadAdminShopsList() {
+      const wrap = document.getElementById('admin-shops-list');
+      const dashBanner = document.getElementById('admin-dash-banner');
+      if (!isAdminUser() || !fbDb) {
+        if (dashBanner) dashBanner.classList.add('hidden');
+        if (wrap) wrap.innerHTML = '<p class="text-rose-600">Sign in with Admin email first.</p>';
+        return;
+      }
+      if (dashBanner) dashBanner.classList.remove('hidden');
+      if (wrap) wrap.innerHTML = '<p class="text-slate-500">Loading all shops...</p>';
+      try {
+        const snap = await fbDb.collection('shops').get();
+        adminShopsCache = snap.docs.map(doc => {
+          const d = doc.data() || {};
+          const st = d.state || {};
+          const invs = Array.isArray(st.invoices) ? st.invoices : [];
+          const prods = Array.isArray(st.products) ? st.products : [];
+          const imeis = Array.isArray(st.imeis) ? st.imeis : [];
+          const sub = st.subscription || { status: 'trial', plan: 'trial', expiresAt: '' };
+          return {
+            uid: doc.id,
+            name: (st.settings && st.settings.name) || 'Unnamed Shop',
+            email: d.ownerEmail || doc.id,
+            phone: (st.settings && st.settings.phone) || '',
+            state: (st.settings && st.settings.state) || '',
+            bizType: (st.settings && st.settings.bizType) || 'mobile',
+            sub,
+            statusCat: classifyShopStatus(sub),
+            expStr: sub.expiresAt ? sub.expiresAt.slice(0, 10) : '—',
+            billCount: invs.length,
+            totalSales: invs.reduce((a, i) => a + (Number(i.grandTotal) || 0), 0),
+            pendingAmt: invs.filter(i => i.status === 'Pending').reduce((a, i) => a + (Number(i.grandTotal) || 0), 0),
+            prodCount: prods.length,
+            imeiCount: imeis.length
+          };
+        }).sort((a, b) => b.totalSales - a.totalSales);
+        renderAdminMetricsAndList();
+      } catch (err) {
+        if (wrap) wrap.innerHTML = '<p class="text-rose-600 text-xs">Cannot list all shops yet. Update Firestore Rules with Admin access (`mr.rnchavan0306@gmail.com`).</p>';
+        const ds = document.getElementById('admin-dash-summary-line');
+        if (ds) ds.textContent = 'Update Firestore Rules to view all shops live.';
+      }
+    }
+
     // ---------- EVENT WIRING ----------
     document.addEventListener('DOMContentLoaded', () => {
       populateStateSelects();
       applyLanguage();
       resetInvoiceForm();
       renderDashboard();
+
+      // Subscription & Admin Modal events
+      updatePlanBadge();
+      document.getElementById('plan-badge-btn').addEventListener('click', () => openSubModal(false, 'plans'));
+      document.getElementById('close-sub-modal-btn').addEventListener('click', () => closeModal('sub-modal'));
+      document.querySelectorAll('.sub-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = btn.getAttribute('data-sub-tab');
+          switchSubTab(t);
+          if (t === 'admin') loadAdminShopsList();
+        });
+      });
+      document.querySelectorAll('[data-select-plan]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedPlanKey = btn.getAttribute('data-select-plan');
+          updateSubscriptionPaymentLinks();
+          showToast(`Selected ${selectedPlanKey.toUpperCase()} plan`);
+        });
+      });
+      document.getElementById('admin-save-pay-btn').addEventListener('click', () => {
+        const upiId = document.getElementById('admin-upi-input').value.trim();
+        const whatsapp = document.getElementById('admin-wa-input').value.trim();
+        try { localStorage.setItem(ADMIN_CFG_KEY, JSON.stringify({ upiId, whatsapp })); } catch (e) {}
+        updateSubscriptionPaymentLinks();
+        showToast('Admin UPI & WhatsApp saved!');
+      });
+      document.getElementById('admin-refresh-shops-btn').addEventListener('click', loadAdminShopsList);
+      document.getElementById('admin-dash-refresh-btn').addEventListener('click', loadAdminShopsList);
+      document.getElementById('admin-dash-open-btn').addEventListener('click', () => { openSubModal(false, 'admin'); loadAdminShopsList(); });
+      document.getElementById('admin-shop-search').addEventListener('input', renderAdminMetricsAndList);
+      document.querySelectorAll('.admin-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          adminFilterMode = btn.getAttribute('data-admin-filter');
+          document.querySelectorAll('.admin-filter-btn').forEach(b => {
+            const act = b === btn;
+            b.className = `admin-filter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold ${act ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`;
+          });
+          renderAdminMetricsAndList();
+        });
+      });
 
       // Multi-Shop Cloud & PWA events
       document.getElementById('cloud-account-btn').addEventListener('click', () => {
@@ -3086,6 +3709,7 @@
 
       // Settings modal
       document.getElementById('settings-btn').addEventListener('click', () => {
+        const bt = document.getElementById('set-biz-type'); if (bt) bt.value = state.settings.bizType || 'mobile';
         document.getElementById('set-name').value = state.settings.name;
         document.getElementById('set-gstin').value = state.settings.gstin;
         document.getElementById('set-phone').value = state.settings.phone;
@@ -3098,6 +3722,7 @@
       document.getElementById('settings-form').addEventListener('submit', e => {
         e.preventDefault();
         state.settings = {
+          bizType: (document.getElementById('set-biz-type') || {}).value || 'mobile',
           name: document.getElementById('set-name').value.trim(),
           gstin: document.getElementById('set-gstin').value.trim().toUpperCase(),
           phone: document.getElementById('set-phone').value.trim(),
@@ -3106,7 +3731,7 @@
           terms: document.getElementById('set-terms').value.trim()
         };
         saveState(); closeModal('settings-modal');
-        renderDashboard(); renderInvoicePreview();
+        applyBusinessType(); renderDashboard(); renderProducts(); renderInvoicePreview();
         showToast('Store settings updated');
       });
       document.getElementById('reset-demo-data-btn').addEventListener('click', () => {
